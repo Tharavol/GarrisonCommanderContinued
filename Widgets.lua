@@ -111,9 +111,9 @@ local function GMCList()
 	end
 	function m:AddFollower(follower,xp,levelup)
 
---[==[@debug@
+--@debug@
 print(follower)
---@end-debug@]==]
+--@end-debug@
 		local followerID=follower.followerID
 		local followerType=follower.followerTypeID
 		if xp < 0 then
@@ -382,9 +382,9 @@ local function GMCMissionButton()
 	function m:Blacklist(blacklisted)
 		local mb=self.frame
 		if blacklisted then
---[==[@debug@
+--@debug@
 			print("Blacklisting",mb:GetName())
---@end-debug@]==]
+--@end-debug@
 			mb.Overlay:Show()
 			mb.Overlay.Overlay:SetAlpha(1)
 			for i,v in pairs(mb.gcPANEL.Party) do

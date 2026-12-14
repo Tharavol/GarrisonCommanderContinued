@@ -131,9 +131,9 @@ local function CreateFilter(missionClass)
 	]]
 	code = code:gsub("TEST", " filters." ..missionClass .."(followerID,missionID)")
 
---[==[@debug@
+--@debug@
 print("Compiling ",missionClass,"filterOut")
---@end-debug@]==]
+--@end-debug@
 	return assert(loadstring(code, "filterOut for " .. missionClass))(filters,print,pairs)
 end
 
@@ -147,34 +147,34 @@ local function AddMoreFollowers(self,mission,scores,justdo,max)
 	local missionID=mission.missionID
 	local filterOut=filters[mission.class] or filters.other
 	local missionScore=self:MissionScore(mission)
---[==[@debug@
+--@debug@
 	if missionID==testID then
 		print("AddMoreFollowers called with ",#scores,justdo,max,P:FreeSlots())
 	end
 	if dbg then
 		scroller:AddRow("AddMore")
 	end
---@end-debug@]==]
+--@end-debug@
 	max=max or P:FreeSlots()
 	for p=1,math.min(max,P:FreeSlots()) do
---[==[@debug@
+--@debug@
 		if dbg then
 			scroller:AddRow("--------------------- Slot " .. P:CurrentSlot() .. " ------------------")
 		end
---@end-debug@]==]
+--@end-debug@
 		local candidate=nil
 		local candidateScore=missionScore
 		for i=1,#scores do
 			local score,followerID,name=strsplit('@',scores[i])
---[==[@debug@
+--@debug@
 			if missionID==testID then
 				print("Checking",i,followerID,name,score)
 			end
---@end-debug@]==]
+--@end-debug@
 			if (not filterOut(followerID,missionID) and not P:IsIn(followerID)) then
 				P:AddFollower(followerID)
 				local newScore=self:MissionScore(mission)
---[==[@debug@
+--@debug@
 				if missionID==testID then
 					print("Temp add",followerID,P:FreeSlots())
 				end
@@ -186,27 +186,27 @@ local function AddMoreFollowers(self,mission,scores,justdo,max)
 					end
 					scroller:AddRow(addon:GetAnyData(0,followerID,'fullname') .." changes score from " .. C(candidateScore,c1).." to "..C(newScore,c2))
 				end
---@end-debug@]==]
+--@end-debug@
 				if (newScore > candidateScore or justdo) then
 					candidate=followerID
 					candidateScore=newScore
 				end
 				P:RemoveFollower(followerID)
---[==[@debug@
+--@debug@
 				if missionID==testID then
 					print("Remove:",followerID,P:FreeSlots())
 				end
---@end-debug@]==]
+--@end-debug@
 			end
 		end
 		if candidate then
 			local slot=P:CurrentSlot()
 			if P:AddFollower(candidate,scroller) and dbg then
---[==[@debug@
+--@debug@
 				if missionID==testID then
 					print("Added",candidate,addon:GetAnyData(0,candidate,'fullname'))
 				end
---@end-debug@]==]
+--@end-debug@
 			end
 			candidate=nil
 		end
@@ -243,7 +243,7 @@ local function MatchMaker(self,mission,party,includeBusy,onlyBest)
 			end
 		end
 	end
---[==[@debug@
+--@debug@
 	if dbg then
 		scroller=self:GetScroller("Score for " .. mission.name .. " Class " .. mission.class)
 	end
@@ -253,12 +253,12 @@ local function MatchMaker(self,mission,party,includeBusy,onlyBest)
 		print("Troops")
 		for i=1,#troops do print(troops[i]) end
 	end
---@end-debug@]==]
+--@end-debug@
 	table.sort(scores)
 	table.sort(troops)
 	local firstmember
 	if #scores > 0 then
---[==[@debug@
+--@debug@
 		if (dbg) then
 ---@diagnostic disable-next-line: redundant-parameter
 			scroller:addRow("Cap Res Cha Xp T Vra Ran")
@@ -271,7 +271,7 @@ local function MatchMaker(self,mission,party,includeBusy,onlyBest)
 		else
 			scroller=nop
 		end
---@end-debug@]==]
+--@end-debug@
 		for i=#scores,1,-1 do
 			local score,followerID=strsplit('@',scores[i])
 			if not filterOut(followerID,missionID) then
@@ -281,10 +281,10 @@ local function MatchMaker(self,mission,party,includeBusy,onlyBest)
 		end
 		if firstmember then
 			if P:AddFollower(firstmember) and dbg then
---[==[@debug@
+--@debug@
 ---@diagnostic disable-next-line: redundant-parameter
 				scroller:addRow(C("Slot 1:","Green").. " " .. addon:GetAnyData(0,firstmember,'fullname'))
---@end-debug@]==]
+--@end-debug@
 			end
 			if mission.numFollowers > 1 then
 				AddMoreFollowers(self,mission,scores)
@@ -302,12 +302,12 @@ local function MatchMaker(self,mission,party,includeBusy,onlyBest)
 			AddMoreFollowers(self,mission,scores,true)
 			AddMoreFollowers(self,mission,troops,true)
 		end
---[==[@debug@
+--@debug@
 		if dbg then
 ---@diagnostic disable-next-line: redundant-parameter
 			scroller:addRow("Final score: " .. self:MissionScore(mission))
 		end
---@end-debug@]==]
+--@end-debug@
 	end
 	if not party.class then
 		party.class=class
@@ -333,9 +333,9 @@ function addon:MCMatchMaker(missionID,party,skipEpic,cap)
 	local mission=type(missionID)=="table" and missionID or self:GetMissionData(missionID)
 	missionID=mission.missionID
 	if (not party) then party=addon:GetParty(missionID) end
---[==[@debug@
+--@debug@
 	print("Using cap data:",cap)
---@end-debug@]==]
+--@end-debug@
 	MatchMaker(self,mission,party,false,true)
 	if (skipEpic) then
 		if (self:GetMissionData(missionID,'class')=='xp') then
@@ -358,12 +358,12 @@ function addon:MatchMaker(missionID,party,includeBusy,useCap,currentCap)
 	if (not party) then party=addon:GetParty(missionID) end
 	useCap=useCap or self:GetBoolean("MAXRES")
 	currentCap=currentCap or self:GetNumber("MAXRESCHANCE")
---[==[@debug@
+--@debug@
 	if missionID==testID then
 		print("Matchmaker start",missionID,mission.name,mission.class,useCap,currentCap)
 		pcall(party)
 	end
---@end-debug@]==]
+--@end-debug@
 	MatchMaker(self,mission,party,includeBusy)
 	if (missionID==testID) then
 		for i=1,#party.members do
@@ -395,3 +395,121 @@ function addon:MatchDebug(d)
 end
 
 
+--@do-not-package@
+--[[
+Dump value=GetBuffedFollowersForMission(315)
+{
+	["0x0000000000079D62"]={
+		[1]={
+			counterIcon="Interface\\ICONS\\Ability_Rogue_FanofKnives.blp",
+			name="Minion Swarms",
+			counterName="Fan of Knives",
+			icon="Interface\\ICONS\\Spell_DeathKnight_ArmyOfTheDead.blp",
+			description="An enemy with many allies.  Susceptible to area-of-effect damage."
+		}
+	},
+	["0x000000000002F5E1"]={
+		[1]={
+			counterIcon="Interface\\ICONS\\Spell_Nature_StrangleVines.blp",
+			name="Deadly Minions",
+			counterName="Entangling Roots",
+			icon="Interface\\ICONS\\Achievement_Boss_TwinOrcBrutes.blp",
+			description="An enemy with powerful allies that should be neutralized."
+		}
+	},
+	["0x00000000000CBDF8"]={
+		[1]={
+			counterIcon="Interface\\ICONS\\ability_deathknight_boneshield.blp",
+			name="Massive Strike",
+			counterName="Bone Shield",
+			icon="Interface\\ICONS\\Ability_Warrior_SavageBlow.blp",
+			description="An ability that deals massive damage."
+		}
+	}
+}
+Dump: value=C_Garrison.GetFollowersTraitsForMission(109)
+{
+	["0x00000000001BE95D"]={
+		[1]={
+			traitID=236,
+			icon="Interface\\ICONS\\Item_Hearthstone_Card.blp"
+		},
+		[2]={
+			traitID=76,
+			icon="Interface\\ICONS\\Spell_Holy_WordFortitude.blp"
+		}
+	}
+}
+Enemies
+Dump: value=GAC:GetMissionData(315,"enemies")
+{
+	[1]={
+		portraitFileDataID=1067293,
+		displayID=54329,
+		name="Imperator Mar'gok",
+		mechanics={
+			[9]={
+				description="An enemy with powerful allies that should be neutralized.",
+				name="Deadly Minions",
+				icon="Interface\\ICONS\\Achievement_Boss_TwinOrcBrutes.blp"
+			},
+			[10]={
+				description="An enemy that must be dealt with quickly.",
+				name="Timed Battle",
+				icon="Interface\\ICONS\\SPELL_HOLY_BORROWEDTIME.BLP"
+			}
+		}
+	},
+	[2]={
+		portraitFileDataID=1067315,
+		displayID=54825,
+		name="Ko'ragh",
+		mechanics={
+			[7]={
+				description="An enemy with many allies.  Susceptible to area-of-effect damage.",
+				name="Minion Swarms",
+				icon="Interface\\ICONS\\Spell_DeathKnight_ArmyOfTheDead.blp"
+			},
+			[4]={
+				description="A dangerous harmful effect that should be dispelled.",
+				name="Magic Debuff",
+				icon="Interface\\ICONS\\Spell_Shadow_ShadowWordPain.blp"
+			}
+		}
+	},
+	[3]={
+		portraitFileDataID=1067275,
+		displayID=53855,
+		name="The Butcher",
+		mechanics={
+			[10]={
+				description="An enemy that must be dealt with quickly.",
+				name="Timed Battle",
+				icon="Interface\\ICONS\\SPELL_HOLY_BORROWEDTIME.BLP"
+			},
+			[2]={
+				description="An ability that deals massive damage.",
+				name="Massive Strike",
+				icon="Interface\\ICONS\\Ability_Warrior_SavageBlow.blp"
+			}
+		}
+	}
+}
+Dump: value=C_Garrison.GetMissionUncounteredMechanics(315)
+{
+	[1]={
+		[1]=9,
+		[2]=10
+	},
+	[2]={
+		[1]=7,
+		[2]=4
+	},
+	[3]={
+		[1]=10,
+		[2]=2
+	}
+}
+
+--]]
+--@end-do-not-package@

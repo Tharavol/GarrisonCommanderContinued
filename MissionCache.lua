@@ -51,9 +51,9 @@ function addon:GetContainedItems(itemID,spec)
 end
 function module:OnInitialized()
   if module.initalized then return end
---[==[@debug@
+--@debug@
   print("OnInitialized")
---@end-debug@]==]
+--@end-debug@
 	--Building price function
 	--> has auction addons installed?
 	local appraisers={}
@@ -302,9 +302,9 @@ function addon:GetMissionData(missionID,key,default)
 		end
 	end
 	if not mission then
-		--[==[@debug@
+		--@debug@
 		print("Could not find info for mission",missionID,G.GetMissionName(missionID))
-		--@end-debug@]==]
+		--@end-debug@
 		return default
 	end
 	if (key==nil) then
