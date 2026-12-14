@@ -2,9 +2,11 @@ package-as: GarrisonCommander
 enable-nolib-creation: no
 
 externals:
+   # Tharavol/LibInit: upstream Release-120107-86 without two stray
+   # Zone.Identifier files that Windows git cannot check out.
    libs/LibInit:
-      url: https://github.com/alarofrunetotem/LibInit.git/LibInit
-      tag: latest
+      url: https://github.com/Tharavol/LibInit.git/LibInit
+      tag: Release-120107-86-tharavol.1
 
    libs/Ace3/AceBucket-3.0:
       url: https://github.com/WoWUIDev/Ace3.git/AceBucket-3.0
