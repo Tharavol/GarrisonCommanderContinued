@@ -254,7 +254,9 @@ local function GMCLayer()
 		self.frame:SetHeight(50)
 		self.frame:SetWidth(100)
 		self.frame:Show()
-		self.frame:SetPoint("LEFT")
+		-- No default anchor: callers re-parent the layer and set their own points,
+		-- and a leftover anchor to UIParent broke BlizzMove (#26).
+		self.frame:ClearAllPoints()
 	end
 	function m:Show()
 		return self.frame:Show()
