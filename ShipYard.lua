@@ -200,7 +200,7 @@ function module:HookedGarrisonShipyardMap_SetupBonus(missionList,frame,mission)
 	if reward.icon then
 		addendum.icon:SetTexture(reward.icon)
 	elseif reward.itemID then
-		addendum.icon:SetTexture(GetItemIcon(reward.itemID))
+		addendum.icon:SetTexture(C_Item.GetItemIconByID(reward.itemID))
 	end
 	local cost=mission.cost
 	local currency=mission.costCurrencyTypesID

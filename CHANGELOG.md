@@ -11,6 +11,7 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 ### Fixed
 
 - Opening the command table no longer errors in `CreateHeader` when LibInit's localization fails to load, which stopped the rest of setup ([#25](https://github.com/Tharavol/GarrisonCommanderContinued/issues/25)).
+- The shipyard map no longer errors when a mission's reward is an item without its own icon; it uses `C_Item.GetItemIconByID` in place of the removed `GetItemIcon` ([#4](https://github.com/Tharavol/GarrisonCommanderContinued/issues/4)).
 
 ## Upstream releases
 
