@@ -1188,8 +1188,10 @@ function addon:CreateHeader(module,MOVEPANEL,PIN)
 	local signature=me .. " " .. self.version
 	GCF.Signature:SetText(signature)
 	local _,minor=LibStub("LibInit")
+	-- LibInit's locale is missing when its localization.lua fails to load (LibInit 84 ships one that doesn't parse).
 	local LL=LibStub("AceLocale-3.0"):GetLocale("LibInit" .. minor,true)
-	self:MarkAsNew(GCF,self:NumericVersion(),LL["Release notes"] .. ' ' .. self.version,"Help")
+	local releaseNotes=LL and LL["Release notes"] or "Release notes"
+	self:MarkAsNew(GCF,self:NumericVersion(),releaseNotes .. ' ' .. self.version,"Help")
 
 --[=[@alpha@
 	GCF.Warning:SetText("Alpha Version")
