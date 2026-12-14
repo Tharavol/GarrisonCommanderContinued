@@ -26,8 +26,14 @@ the packager builds a `GarrisonCommander` folder from it (`package-as`).
 ## Current status
 
 Repository set up on 2026-12-14. No code changes yet: the tree is upstream 3.13.2
-plus the continuation's docs and TOC identity changes. The addon has **not** been
-loaded on a 12.1.7 client yet.
+plus Octifiti's CurseForge API shims and the continuation's docs and TOC identity
+changes.
+
+First in-game pass on 12.1.7 (2026-12-14, command table only; see #1): the
+command table errors in `CreateHeader` because the packaged LibInit 84
+`localization.lua` doesn't parse (#25), and BlizzMove reports the mission table as
+broken because it is anchored to GarrisonCommander's header (#26). The shipyard
+hasn't been checked.
 
 The work is planned as milestones on GitHub, in order:
 
@@ -67,9 +73,14 @@ libs/                   LibDeformat committed; the rest fetched via .pkgmeta
 
 ## WoW API facts
 
-- **Interface number:** `major * 10000 + minor * 100 + patch`, so 12.1.7 should be
-  `120107`. Confirm on the client with `/dump select(4, GetBuildInfo())` before
-  relying on it.
+- **Interface number:** `major * 10000 + minor * 100 + patch`. 12.1.7 is `120107`,
+  confirmed on the client with `/dump select(4, GetBuildInfo())`.
+- **Telling removed globals from shims:** `issecurevariable("Name")` returns `false`
+  when an addon defined the global (so Blizzard's is gone) and `true` when
+  Blizzard's still exists. Useful while community shims are installed.
+- **LibInit's localization comes from CurseForge.** Its source holds only
+  `@localization@` tokens; the strings are filled in when CurseForge packages it.
+  The 84 package's file has a syntax error, so never assume LibInit's locale exists.
 - The mission list already uses `ScrollBox:EnumerateFrames()`. Some fields from the
   old `HybridScrollFrame` UI (for example `GMFFollowers.listScroll`) are still
   referenced and probably no longer exist.
