@@ -1,0 +1,44 @@
+# Attribution
+
+## Original author
+
+**GarrisonCommander** was created and maintained by **Alar of Daggerspine** (also published as Alar of Runetotem), from the Warlords of Draenor expansion through release 3.13.2 (2026-10-04). Upstream source: [alarofrunetotem/GarrisonCommander](https://github.com/alarofrunetotem/GarrisonCommander).
+
+## Maintainers / contributors
+
+- **Alar of Daggerspine** — original author of GarrisonCommander and of the LibInit library it is built on.
+- The translators of the bundled `localization.lua` strings.
+- **Tharavol** — maintainer of GarrisonCommander Continued: WoW 12.1.x compatibility and ongoing maintenance.
+- **Claude** — AI coding assistant used during development to review the code and plan and implement the update.
+
+## License
+
+The original GarrisonCommander declares **GPL v3** in its TOC metadata (`## X-License: GPL v3`). Neither the release package nor the upstream repository includes a license file, and nothing states whether later GPL versions apply. This repository adds the standard GPL v3 text in [LICENSE](LICENSE) and is distributed under GPL v3.
+
+Copyright (C) Alar of Daggerspine.  
+Copyright (C) 2026 Tharavol.
+
+Modified versions in this repository are marked by their commit history and by [CHANGELOG.md](CHANGELOG.md), as section 5(a) of the GPL requires.
+
+## Bundled libraries
+
+These are not covered by this repository's license; each keeps its own.
+
+| Library | Where | License |
+| --- | --- | --- |
+| LibDeformat-3.0 (ckknight) | committed in `libs/` | MIT, stated in its file header |
+| LibInit (Alar), with its embedded Ace3 copies and MSA-DropDownMenu-1.0 | fetched at packaging time (`.pkgmeta` externals) | No license file upstream; MSA-DropDownMenu-1.0's header reads "All Rights Reserved" |
+| AceBucket-3.0, AceSerializer-3.0 (Ace3) | fetched at packaging time | Ace3's own license |
+| LibItemUpgradeInfo-1.0 | fetched at packaging time | No license file upstream |
+
+Only libraries with a clear license are committed here. The rest are fetched by the packager, as upstream did; issues in the milestones track settling their status before a release.
+
+## Notes
+
+GarrisonCommander Continued starts from upstream release **3.13.2** (tag `3.13.2`, commit `ab6819a`). The first commit in this repository is that release's packaged addon files, unmodified, without the libraries the packager fetches. The packaged files differ from the upstream tag only where the BigWigs packager filled in version tokens and debug blocks.
+
+The upstream repository also holds a separate `GarrisonCommander-Broker` addon, which the upstream packager moved out into its own folder. It is not part of this continuation.
+
+The display name (the `## Title` shown in the client's AddOns list) is **GarrisonCommander Continued**. The shipped folder, the `/gac` slash command and the `dbGAC` / `dbGACperChar` saved variables are unchanged, so an existing install upgrades in place.
+
+If you are the original author and would like this attribution corrected, expanded, or removed, please open an issue.

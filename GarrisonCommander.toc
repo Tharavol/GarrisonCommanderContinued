@@ -1,5 +1,5 @@
 ## Interface: 120100, 120105
-## Title: GarrisonCommander
+## Title: GarrisonCommander Continued
 ## IconTexture: 134414
 ## Category-enUS: Expansion Features
 ## Category-deDE: Erweiterungsfeatures
@@ -23,11 +23,8 @@
 ## Notes-ruRU: Отправить всех последователей на миссии со щелчком и более
 ## Notes-zhTW: 发送所有的追随者与点击多任务
 ## Notes-zhCN: 發送所有的追隨者與點擊多任務
-## Author: Alar of Daggerspine
-## Version: 3.13.2 100250
-## X-Revision: ab6819a
-## eMail: alar@aspide.it
-## URL: http://wow.aspide.it
+## Author: Alar of Daggerspine, Tharavol
+## Version: @project-version@
 ## OptionalDeps: Ace3,LibInit
 ## Dependencies: Blizzard_GarrisonUI
 ## DefaultState: Enabled
@@ -39,11 +36,8 @@
 ## X-Database:dbGAC
 ## X-Category: Garrison
 ## X-License: GPL v3
-## X-eMail: alar@aspide.it
-## X-Date: 2026-10-04T08:00:37Z
+## X-Website: https://github.com/Tharavol/GarrisonCommanderContinued
 ## X-Embeds: LibInit
-## X-Curse-Project-ID: 86760
-## X-WoWI-ID: 23426
 embeds.xml
 wowhead.lua
 localization.lua

@@ -1,0 +1,101 @@
+# Handoff
+
+Context for picking this project up on another machine, or in a fresh AI session.
+Update this file whenever something below stops being true.
+
+**Last updated:** 2026-12-14
+
+## What this is
+
+**GarrisonCommander Continued** is a WoW addon for the Warlords of Draenor garrison
+mission table and shipyard: success-chance estimates, proposed parties, and
+one-click mission starts. Originally by **Alar of Daggerspine** (last upstream
+release 3.13.2, 2026-10-04); continued for **patch 12.1.7** by **Tharavol** with
+implementation help from **Claude (Anthropic)**.
+
+- Upstream: https://github.com/alarofrunetotem/GarrisonCommander (CurseForge project `86760`, WoWInterface `23426`)
+- Repo: `Tharavol/GarrisonCommanderContinued`
+- License: GPL v3, as declared in the original TOC. See [LICENSE](LICENSE) and [ATTRIBUTION.md](ATTRIBUTION.md).
+
+**Naming.** The display name (`## Title`) is "GarrisonCommander Continued". The
+**addon folder, TOC filename, `/gac` command and `dbGAC` / `dbGACperChar` saved
+variables stay `GarrisonCommander`**, so the package installs over the original
+and keeps existing settings. The repository folder is `GarrisonCommanderContinued`;
+the packager builds a `GarrisonCommander` folder from it (`package-as`).
+
+## Current status
+
+Repository set up on 2026-12-14. No code changes yet: the tree is upstream 3.13.2
+plus the continuation's docs and TOC identity changes. The addon has **not** been
+loaded on a 12.1.7 client yet.
+
+The work is planned as milestones on GitHub, in order:
+
+| Milestone | Scope |
+| --- | --- |
+| 3.13.3 | 12.1.7 compatibility: load errors, TOC, removed APIs, packaging, library licensing |
+| 3.13.4 | Tooling and cleanup: luacheck, CI, templates, leftovers |
+| 3.14.0 | Modern menus and Blizzard UI hooks |
+| 3.15.0 | Libraries and data: library updates, licensing, reward data |
+| 3.15.1 | Review: docs, code polish, in-game release check |
+
+Each milestone's description gives its order; each issue holds its own details.
+
+## Repo layout and history
+
+The first commit is upstream 3.13.2's **unmodified** packaged files (without
+fetched libraries), so every change is reviewable as a diff against it. Preserve
+that commit.
+
+```
+GarrisonCommander.toc   metadata and load order
+Init.lua                LibInit addon object, shared helpers (backdrops, hooks)
+GarrisonCommander.lua   main module: mission list, tooltips, hooks (largest file)
+GarrisonCommander.xml   templates
+Widgets.lua             AceGUI-style widgets
+MissionCache.lua, FollowerCache.lua, PartyCache.lua   data caches
+MatchMaker.lua          party scoring and mission filters
+MissionControl.lua      one-click mission starts (command table)
+ShipYard.lua, ShipControl.lua   the same for the shipyard
+MissionCompletion.lua   automatic mission completion
+FollowerPage.lua, FollowerRecruiting.lua, BuildingPage.lua   other tabs
+wowhead.lua             reward data scraped from Wowhead in 2017
+localization.lua        all locales
+loader/                 a separate small loader addon; not loaded from this folder
+libs/                   LibDeformat committed; the rest fetched via .pkgmeta
+```
+
+## WoW API facts
+
+- **Interface number:** `major * 10000 + minor * 100 + patch`, so 12.1.7 should be
+  `120107`. Confirm on the client with `/dump select(4, GetBuildInfo())` before
+  relying on it.
+- The mission list already uses `ScrollBox:EnumerateFrames()`. Some fields from the
+  old `HybridScrollFrame` UI (for example `GMFFollowers.listScroll`) are still
+  referenced and probably no longer exist.
+- `EasyMenu` was removed in 11.0; menus need `MenuUtil`.
+- `GetMouseFocus` was removed in 11.0 (`GetMouseFoci` replaces it). It appears
+  only in debug blocks here.
+- When a Blizzard frame's behavior can't be settled with `/run` probes, read the
+  real `Blizzard_GarrisonUI` source (`Gethe/wow-ui-source`, on the tag matching
+  the client) instead of guessing.
+
+## Dev loop
+
+No automated tests yet; milestone 3.13.4 adds luacheck and a CI packaging dry run.
+
+In game: the addon lives under `Interface\AddOns\GarrisonCommander\`. Do not write
+to the WoW directory without being asked. Use `/console scriptErrors 1` (or
+BugSack), and `/reload` after every change. The packager fetches LibInit, Ace3
+and LibItemUpgradeInfo; for a local install, copy them from a release zip or the
+original addon.
+
+## Open questions
+
+- **MSA-DropDownMenu-1.0** (inside LibInit) says "All Rights Reserved". Settle
+  before the first release, since every release zip bundles LibInit (milestone
+  3.13.3 issue).
+- **wowhead.lua** is scraped third-party data. Planned to be replaced with live
+  API data (milestone 3.15.0).
+- **loader/** ships nested inside the addon folder, where the client never loads
+  it. Decide whether to drop it or package it as its own addon (3.13.4).

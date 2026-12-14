@@ -1,0 +1,22 @@
+# OS junk
+Thumbs.db
+desktop.ini
+
+# Editor/IDE
+.vscode/
+.idea/
+
+# Claude / AI tool scratch files
+.claude/
+CLAUDE.md
+*_artifact*
+scratch/
+
+# Packaging output
+.release/
+*.zip
+
+# Libraries fetched by the packager (.pkgmeta externals); not committed
+libs/LibInit/
+libs/Ace3/
+libs/LibItemUpgradeInfo-1.0/

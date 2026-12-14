@@ -1,12 +1,13 @@
-# GarrisonCommander
+# Changelog
 
-## [3.13.2](https://github.com/alarofrunetotem/GarrisonCommander/tree/3.13.2) (2026-10-04)
-[Full Changelog](https://github.com/alarofrunetotem/GarrisonCommander/compare/3.13.1...3.13.2) [Previous Releases](https://github.com/alarofrunetotem/GarrisonCommander/releases)
+All notable changes to GarrisonCommander Continued are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/), continuing from upstream 3.13.2.
 
-- Merge branch 'release/3.13.2'  
-- Version 3.13.2  
-- Toc: 12.1.0  
-- Update dynamic regex badge in README.md  
-- Added badges  
-- Merge tag '3.13.1' into develop  
-    3.13.1 3.13.1  
+## [Unreleased]
+
+### Changed
+
+- Continued as GarrisonCommander Continued: the AddOns list shows the new title, and the TOC points to this repository. The folder, `/gac` command and saved settings are unchanged.
+
+## Upstream releases
+
+Releases up to 3.13.2 (2026-10-04) were published by Alar of Daggerspine. Their notes are in [CHANGELOG.txt](CHANGELOG.txt) and on the [upstream repository](https://github.com/alarofrunetotem/GarrisonCommander).

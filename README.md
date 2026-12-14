@@ -1,20 +1,52 @@
-![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/alarofrunetotem/GarrisonCommander/main.yml)
-![Dynamic Regex Badge](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fgithub.com%2Falarofrunetotem%2FGarrisonCommander%2Fblob%2Fdevelop%2FGarrisonCommander.toc&search=%23%23%20Interface%3A(%5B%200123456789%2C%5D*))
+# GarrisonCommander Continued
 
+A World of Warcraft addon for the Warlords of Draenor garrison mission table. It estimates each mission's success chance, proposes a party, and can send every available follower out in one click.
 
-# GarrisonCommander helps you when choosing the right follower for the right mission
-## General enhancements 
-* Mission panel is movable (position not saved, it's jus to see things, panel is so huge...)
-* Success chance extimation shown in mission list (optionally considering only available followers)
-* Proposed party button
-* each follower can be ignored individually for each mission
-* you can ignore maxed followers
-* you can ignore busy followers
-* you can sort missions
-## Tooltip Enhancements 
-* list of additional follower than have useful features for the mission
-* both traits (silver lines) and abilities(blue lines) are shown
-* every follower line has now the icon for countered trait/ability
-* final success chance (optionally considering only available followers)
-## Silent mode
-typing /gac silent in chat will eliminate every chat message from GarrisonCommander
+This is a continuation of [GarrisonCommander](https://github.com/alarofrunetotem/GarrisonCommander) by Alar of Daggerspine, being updated for patch 12.1.7. The shipped folder, slash command and saved settings are still `GarrisonCommander`. See [ATTRIBUTION.md](ATTRIBUTION.md) for the history.
+
+## Features
+
+- **Success chance in the mission list**, optionally counting only followers who are free right now.
+- **Proposed party** for each mission, with a button to fill it in.
+- **Mission control**: start every mission that meets your rules, in one click.
+- **Per-mission follower exclusions**: ignore a follower for one mission, or ignore maxed or busy followers everywhere.
+- **Mission sorting**, and a movable mission panel.
+- **Tooltips** that list the followers who counter a mission's threats, with each countered trait or ability shown.
+- **Shipyard support**: the same help for naval missions.
+
+## Installation
+
+1. Download the latest release zip from the [Releases](https://github.com/Tharavol/GarrisonCommanderContinued/releases) page.
+2. Extract the `GarrisonCommander` folder into `World of Warcraft/_retail_/Interface/AddOns/`, replacing any existing `GarrisonCommander` folder.
+3. Restart or reload the game client.
+
+Upgrading from the original GarrisonCommander needs no other steps: the folder and settings are the same.
+
+## Usage
+
+Open the command table in your garrison. GarrisonCommander loads with the mission UI.
+
+| Command | Effect |
+| --- | --- |
+| `/gac gui` | Open the options |
+| `/gac silent` | Stop GarrisonCommander's chat messages |
+
+## Reporting issues
+
+Please report bugs and requests on the [issue tracker](https://github.com/Tharavol/GarrisonCommanderContinued/issues). Include the full Lua error text (with BugSack/BugGrabber if you use them), the game version, and what you were doing at the command table or shipyard.
+
+## Development
+
+Planned work is tracked as [milestones](https://github.com/Tharavol/GarrisonCommanderContinued/milestones). Setup and the release routine are in [CONTRIBUTING.md](CONTRIBUTING.md), and context for picking the project up is in [HANDOFF.md](HANDOFF.md).
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## Credits
+
+Originally created and maintained by Alar of Daggerspine (also published as Alar of Runetotem). See [ATTRIBUTION.md](ATTRIBUTION.md) for full credits.
+
+## License
+
+GarrisonCommander Continued is licensed under the **GNU General Public License v3.0**, matching the license declared in the original addon's TOC metadata. The full license text is in [LICENSE](LICENSE). Bundled libraries keep their own licenses; see [ATTRIBUTION.md](ATTRIBUTION.md).
