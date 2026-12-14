@@ -16,9 +16,11 @@ externals:
       url: https://github.com/WoWUIDev/Ace3.git/AceSerializer-3.0
       tag: latest
 
+   # Tharavol/LibItemUpgradeInfo: upstream Release-120005-36 using
+   # C_Item.GetItemInfo (the global is gone on 12.x), minor 37.
    libs/LibItemUpgradeInfo-1.0:
-      url: https://github.com/alarofrunetotem/LibItemUpgradeInfo.git
-      tag: latest
+      url: https://github.com/Tharavol/LibItemUpgradeInfo.git
+      tag: Release-120005-36-tharavol.1
 
 move-folders:
 #	GarrisonCommander/OrderHallCommander: OrderHallCommander
