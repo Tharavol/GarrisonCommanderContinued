@@ -2297,7 +2297,8 @@ function addon:AddRewardExtraTooltip(this)
 	if not this.itemID or tip:GetOwner()~=this then return end
 	local value,source=self:GetMarketValue(this.itemID)
 	if source~="Vendor" and value>0 then -- the item tooltip already shows the vendor price
-		tip:AddLine(TOKEN_CURRENT_AUCTION_VALUE:format(GetMoneyString(value)))
+		-- Not TOKEN_CURRENT_AUCTION_VALUE: Blizzard_EnvironmentCleanup removes it from addons' reach.
+		tip:AddLine(L["Auction value: %s"]:format(GetMoneyString(value)))
 	elseif not self.AuctionPrices then
 		tip:AddLine(L["Using vendor prices\nInstall an auction management addon to get auction prices"],C:Red())
 	end

@@ -36,6 +36,7 @@ L["Applies the best weapon upgrade"] = true
 L["Archaelogy"] = true
 L["Artifact shown value is the base value without considering knowledge multiplier"] = true
 L["Attempting %s"] = true
+L["Auction value: %s"] = true
 L["Base Chance"] = true
 L["Better parties available in next future"] = true
 L["Big screen"] = true
