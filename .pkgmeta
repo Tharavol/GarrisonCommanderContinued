@@ -4,10 +4,11 @@ enable-nolib-creation: no
 # Every external is pinned to a tag so a release tag always builds the same zip.
 externals:
    # Tharavol/LibInit: upstream Release-120107-86 without two stray
-   # Zone.Identifier files that Windows git cannot check out.
+   # Zone.Identifier files that Windows git cannot check out, and without
+   # MSA-DropDownMenu-1.0, which is All Rights Reserved (see ATTRIBUTION.md).
    libs/LibInit:
       url: https://github.com/Tharavol/LibInit.git/LibInit
-      tag: Release-120107-86-tharavol.1
+      tag: Release-120107-86-tharavol.2
 
    libs/Ace3/AceBucket-3.0:
       url: https://github.com/WoWUIDev/Ace3.git/AceBucket-3.0

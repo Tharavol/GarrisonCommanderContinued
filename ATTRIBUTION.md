@@ -28,11 +28,17 @@ These are not covered by this repository's license; each keeps its own.
 | Library | Where | License |
 | --- | --- | --- |
 | LibDeformat-3.0 (ckknight) | committed in `libs/` | MIT, stated in its file header |
-| LibInit (Alar), with its embedded Ace3 copies and MSA-DropDownMenu-1.0 | fetched at packaging time (`.pkgmeta` externals) | No license file upstream; MSA-DropDownMenu-1.0's header reads "All Rights Reserved" |
+| LibInit (Alar), with its embedded Ace3 copies | fetched at packaging time (`.pkgmeta` externals), from the [Tharavol/LibInit](https://github.com/Tharavol/LibInit) fork | No license file upstream |
 | AceBucket-3.0, AceSerializer-3.0 (Ace3) | fetched at packaging time | Ace3's own license |
-| LibItemUpgradeInfo-1.0 | fetched at packaging time | No license file upstream |
+| LibItemUpgradeInfo-1.0 | fetched at packaging time, from the [Tharavol/LibItemUpgradeInfo](https://github.com/Tharavol/LibItemUpgradeInfo) fork | No license file upstream |
 
-Only libraries with a clear license are committed here. The rest are fetched by the packager, as upstream did; issues in the milestones track settling their status before a release.
+Only libraries with a clear license are committed here. The rest are fetched by the packager, as upstream did.
+
+### MSA-DropDownMenu-1.0 is not included
+
+Upstream LibInit embeds **MSA-DropDownMenu-1.0** by Marouan Sabbagh (Kaliel). Its file header says "All Rights Reserved", and its [CurseForge page](https://www.curseforge.com/wow/addons/msa-dropdownmenu-10) lists the license as All Rights Reserved, with nothing granting permission to redistribute it. GarrisonCommander Continued therefore does not ship it ([#9](https://github.com/Tharavol/GarrisonCommanderContinued/issues/9)).
+
+The LibInit fork's tag `Release-120107-86-tharavol.2` removes the library and its include. Within LibInit only `factory:DropDown` uses it, and GarrisonCommander never calls that: its option dropdowns are AceGUI's, and the follower page uses Blizzard's `UIDropDownMenuTemplate`. In this build `factory:DropDown` raises a clear error if the library isn't loaded by another addon. The release workflow's archive check fails if the library's folder appears in the zip.
 
 ## Notes
 

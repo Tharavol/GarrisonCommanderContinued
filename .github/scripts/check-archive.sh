@@ -15,9 +15,10 @@ for f in GarrisonCommander.toc GarrisonCommander.lua GarrisonCommander.xml Init.
   echo "$listing" | grep -q "GarrisonCommander/$f" || { echo "missing GarrisonCommander/$f" >&2; exit 1; }
 done
 
-# A bare `!` here would be exempt from set -e and silently not fail.
+# A bare `!` here would be exempt from set -e and silently not fail. MSA-DropDownMenu-1.0 is All Rights Reserved
+# and must never ship (see ATTRIBUTION.md).
 for f in .github/ .pkgmeta ATTRIBUTION.md CHANGELOG.md CHANGELOG.txt CONTRIBUTING.md HANDOFF.md README.md \
-  RelNotes.bak RelNotes.json doc.txt; do
+  RelNotes.bak RelNotes.json doc.txt libs/LibInit/MSA-DropDownMenu-1.0/; do
   if echo "$listing" | grep -q "GarrisonCommander/$f"; then
     echo "GarrisonCommander/$f should not ship in the release archive (see .pkgmeta)" >&2
     exit 1

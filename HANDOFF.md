@@ -74,6 +74,11 @@ loader/                 a separate small loader addon; not loaded from this fold
 libs/                   LibDeformat committed; the rest fetched via .pkgmeta
 ```
 
+**LibInit comes from the Tharavol/LibInit fork**, branch `tharavol-12.1.7`. When
+moving to a newer upstream LibInit, carry over the fork's changes: no
+`:Zone.Identifier` files, and no MSA-DropDownMenu-1.0 (All Rights Reserved; see
+ATTRIBUTION.md and #9). The release archive check fails if MSA reappears.
+
 ## WoW API facts
 
 - **Interface number:** `major * 10000 + minor * 100 + patch`. 12.1.7 is `120107`,
@@ -84,9 +89,9 @@ libs/                   LibDeformat committed; the rest fetched via .pkgmeta
 - **LibInit's localization comes from CurseForge.** Its source holds only
   `@localization@` tokens; the strings are filled in when CurseForge packages it.
   The 84 package's file has a syntax error, so never assume LibInit's locale exists.
-- The mission list already uses `ScrollBox:EnumerateFrames()`. Some fields from the
-  old `HybridScrollFrame` UI (for example `GMFFollowers.listScroll`) are still
-  referenced and probably no longer exist.
+- The mission list already uses `ScrollBox:EnumerateFrames()`. The fields from the
+  old list UI (`listScroll`, `scrollChild`) no longer exist and are no longer
+  referenced (#6); a ScrollBox's inner frame is `ScrollTarget`.
 - `EasyMenu` was removed in 11.0; menus need `MenuUtil`.
 - `GetMouseFocus` was removed in 11.0 (`GetMouseFoci` replaces it). It appears
   only in debug blocks here.
@@ -106,9 +111,6 @@ original addon.
 
 ## Open questions
 
-- **MSA-DropDownMenu-1.0** (inside LibInit) says "All Rights Reserved". Settle
-  before the first release, since every release zip bundles LibInit (milestone
-  3.13.3 issue).
 - **wowhead.lua** is scraped third-party data. Planned to be replaced with live
   API data (milestone 3.15.0).
 - **loader/** ships nested inside the addon folder, where the client never loads
