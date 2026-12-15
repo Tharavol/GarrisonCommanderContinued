@@ -1,6 +1,7 @@
 -- Modifier-clicks on the minimap's expansion button open the older landing pages.
--- Part of the loader so they work before GarrisonCommander loads (#29).
-local gb="GarrisonCommander-Broker"
+-- Part of the loader so they work before GarrisonCommander loads (#29). Upstream's
+-- GarrisonCommander-Broker used to share this file and add the same hooks; it now finds
+-- an empty GarrisonCommander/minimap.lua instead, so the hooks are added only here.
 local garrison,orderhall,champion,sanctum=
 MINIMAP_GARRISON_LANDING_PAGE_TOOLTIP,
 MINIMAP_ORDER_HALL_LANDING_PAGE_TOOLTIP,
@@ -10,13 +11,11 @@ local LE_GARRISON_TYPE_6_0=Enum.GarrisonType.Type_6_0_Garrison
 local LE_GARRISON_TYPE_7_0=Enum.GarrisonType.Type_7_0_Garrison
 local LE_GARRISON_TYPE_8_0=Enum.GarrisonType.Type_8_0_Garrison
 local LE_GARRISON_TYPE_9_0=Enum.GarrisonType.Type_9_0_Garrison
-local IsAddOnLoaded=C_AddOns.IsAddOnLoaded
 local function addTooltip(d,key,message)
   if (d==message) then return end
   GameTooltip:AddLine(key .. " " .. message)
 end
--- GarrisonCommander-Broker, if installed, adds the same shortcuts.
-if not IsAddOnLoaded(gb) then
+do
      ExpansionLandingPageMinimapButton:HookScript("OnEnter",
      function(this)
       local d=this.description

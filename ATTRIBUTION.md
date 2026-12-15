@@ -52,6 +52,6 @@ The upstream repository also holds a separate `GarrisonCommander-Broker` addon, 
 
 The display name (the `## Title` shown in the client's AddOns list) is **GarrisonCommander Continued**. The shipped folder, the `/gac` slash command and the `dbGAC` / `dbGACperChar` saved variables are unchanged, so an existing install upgrades in place.
 
-The release zip also holds **GarrisonCommanderLoader**, a small addon that loads GarrisonCommander when a mission table or shipyard opens ([#29](https://github.com/Tharavol/GarrisonCommanderContinued/issues/29)). Its `minimap.lua` is upstream's minimap shortcut code, moved there from the main addon.
+The release zip also holds **GarrisonCommanderLoader**, a small addon that loads GarrisonCommander when a mission table or shipyard opens ([#29](https://github.com/Tharavol/GarrisonCommanderContinued/issues/29)). Its `minimap.lua` is upstream's minimap shortcut code, moved there from the main addon. `GarrisonCommander/minimap.lua` stays as an empty file, because upstream's separate GarrisonCommander-Broker loads it by path.
 
 If you are the original author and would like this attribution corrected, expanded, or removed, please open an issue.

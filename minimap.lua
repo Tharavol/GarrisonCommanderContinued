@@ -1,0 +1,4 @@
+-- Intentionally empty. Upstream's GarrisonCommander-Broker (3.13.2) lists
+-- ../GarrisonCommander/minimap.lua in its TOC, and the game warns when that file is
+-- missing. The minimap shortcuts it held are now in GarrisonCommanderLoader (#29).
+-- GarrisonCommander's own TOC does not load this file.
