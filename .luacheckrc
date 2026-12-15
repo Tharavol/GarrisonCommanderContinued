@@ -40,7 +40,7 @@ stds.wow = {
 
         -- Namespaces, enums and mixins
         "BackdropTemplateMixin", "C_AddOns", "C_CurrencyInfo", "C_Garrison", "C_Item",
-        "C_QuestLog", "C_Timer", "Enum", "LibStub", "Mixin", "SOUNDKIT",
+        "C_QuestLog", "C_Timer", "Enum", "LibStub", "MenuUtil", "Mixin", "SOUNDKIT",
 
         -- API
         "BreakUpLargeNumbers", "ClearOverrideBindings", "CreateFrame", "DevTools_Dump",
@@ -121,11 +121,10 @@ files["MissionControl.lua"] = {ignore = {
     "113/event", "113/oldsettings", -- never defined (#23)
 }}
 files["FollowerPage.lua"] = {ignore = {
-    "113/EasyMenu", -- removed in 11.0 (#16)
+    "113/EasyMenu", -- removed in 11.0 (#17)
     "113/GarrisonTraitCountersFrame", -- not in the 12.1.7 UI (#18)
 }}
 files["GarrisonCommander.lua"] = {ignore = {
-    "113/EasyMenu", -- #16
     "113/GarrisonFollowerPortrait_Set", -- gone; the file falls back to its own
     "113/GetSpecialization", "113/GetSpecializationInfo", -- deprecated (#18)
     "11./GMFMissionListButtons", -- in a hook 12.1.7 never calls (#18)

@@ -4,6 +4,10 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 
 ## [Unreleased]
 
+### Fixed
+
+- Right-clicking a follower in a mission's party opens its menu again (follower name, "Ignore for this mission", and the followers to consider again); it errored since 11.0 removed `EasyMenu` ([#16](https://github.com/Tharavol/GarrisonCommanderContinued/issues/16)).
+
 ## [3.13.4] - 2026-12-14
 
 Tooling and cleanup. Nothing changes in how the addon plays.

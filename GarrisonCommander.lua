@@ -2201,16 +2201,10 @@ end
 --function addon:GarrisonMissionButtHeaderon_SetRewards(button,rewards,numrewards)
 --end
 do
-	local menuFrame = CreateFrame("Frame", "GCFollowerDropDOwn", nil, "UIDropDownMenuTemplate")
-	local func=function(...) addon:IgnoreFollower(...) end
-	local func2=function(...) addon:UnignoreFollower(...) end
-	local menu= {
-	{ text=L["Follower"], notClickable=true,notCheckable=true,isTitle=true },
-	{ text=L["Ignore for this mission"],checked=false, func=func, arg1=0, arg2="none"},
---	{ text=L["Ignore for all missions"],checked=false, func=func, arg1=0, arg2="none"},
-	{ text=L["Consider again"], notClickable=true,notCheckable=true,isTitle=true },
-	{ text=CLOSE, notClickable=true,notCheckable=true,isTitle=true },
-	}
+	-- Right-click menu on a party member (#16). EasyMenu was removed in 11.0;
+	-- MenuUtil builds the same entries: the follower's name, "Ignore for this
+	-- mission", then each follower ignored for this mission and "All", which
+	-- put them back. The entries were never shown checked, so they are buttons.
 	function addon:OnClick_PartyMember(frame,button,down,...)
 		--if not GMF:IsVisible() then return end
 		local followerID=frame.info and frame.info.followerID or nil
@@ -2224,43 +2218,32 @@ do
 				GMFFollowers:ShowFollower(followerID)
 			end
 		else
-			menu[1].text=frame.info.name
-			menu[2].arg1=missionID
-			menu[2].arg2=followerID
-			--menu[3].arg2=followerID
-			local i=3
-			for k,r in pairs(chardb.ignored[missionID]) do
-				if (r) then
-					i=i+1
-					local v=menu[i] or {}
-					v.text=self:GetFollowerData(k,'name')
-					v.func=func2
-					v.arg1=missionID
-					v.arg2=k
-					v.notCheckable=nil
-					v.notClickable=nil
-					v.checked=false
-					v.isTitle=nil
-					menu[i]=v
-				else
-					chardb.ignored[missionID][k]=nil
+			local name=frame.info.name
+			MenuUtil.CreateContextMenu(frame,function(owner,root)
+				root:SetTag("MENU_GARRISONCOMMANDER_PARTY_MEMBER")
+				root:CreateTitle(name)
+				root:CreateButton(L["Ignore for this mission"],function()
+					addon:IgnoreFollower(nil,missionID,followerID)
+				end)
+				root:CreateTitle(L["Consider again"])
+				local ignored=0
+				for k,r in pairs(chardb.ignored[missionID]) do
+					if (r) then
+						ignored=ignored+1
+						root:CreateButton(addon:GetFollowerData(k,'name'),function()
+							addon:UnignoreFollower(nil,missionID,k)
+						end)
+					else
+						chardb.ignored[missionID][k]=nil
+					end
 				end
-			end
-			if (i>3) then
-				i=i+1
-				menu[i]={text=ALL,func=func2,arg1=missionID,arg2='all'}
-			end
-			i=i+1
-			if not menu[i] then
-				menu[i]={ text=CLOSE,func=function() end, notCheckable=true }
-			else
-				menu[i].text=CLOSE
-				menu[i].notCheckable=true
-				menu[i].notClickable=nil
-				menu[i].func=function() end
-			end
-			for x=#menu,i+1,-1 do tremove(menu) end
-			EasyMenu(menu,menuFrame,"cursor",0,0,"MENU",5)
+				if (ignored>0) then
+					root:CreateButton(ALL,function()
+						addon:UnignoreFollower(nil,missionID,'all')
+					end)
+				end
+				root:CreateButton(CLOSE,function() end)
+			end)
 		end
 
 	end
