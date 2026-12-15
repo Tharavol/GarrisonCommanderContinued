@@ -17,14 +17,16 @@ This is a continuation of [GarrisonCommander](https://github.com/alarofrunetotem
 ## Installation
 
 1. Download the latest release zip from the [Releases](https://github.com/Tharavol/GarrisonCommanderContinued/releases) page.
-2. Extract the `GarrisonCommander` folder into `World of Warcraft/_retail_/Interface/AddOns/`, replacing any existing `GarrisonCommander` folder.
+2. Extract both folders, `GarrisonCommander` and `GarrisonCommanderLoader`, into `World of Warcraft/_retail_/Interface/AddOns/`, replacing any existing `GarrisonCommander` folder.
 3. Restart or reload the game client.
 
 Upgrading from the original GarrisonCommander needs no other steps: the folder and settings are the same.
 
+GarrisonCommanderLoader loads GarrisonCommander when a garrison mission table or shipyard opens; without it, GarrisonCommander never loads. Keep both enabled.
+
 ## Usage
 
-Open the command table in your garrison. GarrisonCommander loads with the mission UI.
+Open the command table in your garrison. GarrisonCommander loads when the table opens.
 
 | Command | Effect |
 | --- | --- |

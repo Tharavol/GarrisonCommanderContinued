@@ -250,14 +250,26 @@ function module:DelayedRefresh(delay)
 end
 function module:OnInitialized()
 	self:SafeSecureHookScript("GarrisonMissionFrame","OnShow","Setup")
+	self:SafeSecureHookScript("GarrisonMissionFrame","OnHide","Cleanup")
 end
 function module:Setup()
 	self:RegisterEvent("GARRISON_FOLLOWER_UPGRADED","DelayedRefresh")
 	self:RegisterEvent("CHAT_MSG_LOOT","DelayedRefresh")
 	self:ShowUpgradeButtons()
 end
+-- Away from the table nothing here should run: CHAT_MSG_LOOT fires everywhere, and the
+-- upgrade-key overrides would keep those keys from their normal bindings (#29).
 function module:Cleanup()
 	self:UnregisterAllEvents()
+	self:ClearUpgradeBindings()
+end
+function module:ClearUpgradeBindings()
+	if GMF:IsShown() then return end
+	if InCombatLockdown() then
+		self:ScheduleLeaveCombatAction("ClearUpgradeBindings")
+		return
+	end
+	ClearOverrideBindings(GMF.FollowerTab)
 end
 -- Binding descriptions
 ---@diagnostic disable-next-line: inject-field

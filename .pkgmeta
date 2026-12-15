@@ -24,6 +24,10 @@ externals:
       url: https://github.com/Tharavol/LibItemUpgradeInfo.git
       tag: Release-120005-36-tharavol.1
 
+# GarrisonCommanderLoader ships as its own addon beside GarrisonCommander (#29).
+move-folders:
+   GarrisonCommander/GarrisonCommanderLoader: GarrisonCommanderLoader
+
 manual-changelog:
    filename: CHANGELOG.md
    markup-type: markdown

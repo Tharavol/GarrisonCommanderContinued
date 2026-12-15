@@ -253,6 +253,9 @@ function module:HookedGarrisonFollowerButton_UpdateCounters(_,frame,follower)
 end
 
 
+function module:SetupIfShown()
+	if not GCS then self:Setup(GSF) end
+end
 function module:Setup(this,...)
 --@debug@
 print("Doing one time initialization for",this:GetName(),...)

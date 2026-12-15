@@ -1,0 +1,10 @@
+## Interface: 120107
+## Title: GarrisonCommander Continued Loader
+## IconTexture: 134414
+## Notes: Loads GarrisonCommander Continued when a Draenor garrison mission table or shipyard opens, and adds the minimap button shortcuts
+## Author: Alar of Daggerspine, Tharavol
+## Version: @project-version@
+## X-License: GPL v3
+## X-Website: https://github.com/Tharavol/GarrisonCommanderContinued
+Loader.lua
+minimap.lua

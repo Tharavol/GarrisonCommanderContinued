@@ -72,6 +72,8 @@ wowhead.lua             reward data scraped from Wowhead in 2017
 localization.lua        all locales
 RelNotes.lua            in-game help text and release notes (edited by hand)
 libs/                   LibDeformat committed; the rest fetched via .pkgmeta
+GarrisonCommanderLoader/   separate addon (packaged as a sibling folder): loads
+                        GarrisonCommander when a table opens; minimap shortcuts
 ```
 
 **LibInit comes from the Tharavol/LibInit fork**, branch `tharavol-12.1.7`. When

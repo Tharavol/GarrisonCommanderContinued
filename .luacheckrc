@@ -100,7 +100,8 @@ stds.gcenv = {
 }
 
 -- Files that don't call ns.Configure() see only _G.
-for _, f in ipairs({"Init.lua", "minimap.lua", "RelNotes.lua", "localization.lua", "wowhead.lua"}) do
+-- Nor does GarrisonCommanderLoader, a separate addon (#29).
+for _, f in ipairs({"Init.lua", "RelNotes.lua", "localization.lua", "wowhead.lua", "GarrisonCommanderLoader"}) do
     files[f] = {std = "lua51+wow"}
 end
 

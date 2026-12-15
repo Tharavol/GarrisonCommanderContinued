@@ -364,8 +364,21 @@ function addon:OnInitialized()
 	tabCO:SetAttribute("type","item")
 	tabCO:SetAttribute("item",select(2,GetItemInfo(missionCompleteOrder)))
 	self:loadHelp()
+	-- GarrisonCommanderLoader loads this addon from the table-opened event, after Blizzard
+	-- has already shown the table, so the OnShow hooks above miss that first opening (#29).
+	-- Wait a frame so every module has initialized.
+	C_Timer.After(0,function() addon:SetupShownFrames() end)
 
 	--return true
+end
+function addon:SetupShownFrames()
+	if GMF:IsShown() and not GCF then
+		self:Setup()
+		self:GetModule("FollowerPage"):Setup()
+	end
+	if GSF:IsShown() then
+		self:GetModule("ShipYard"):SetupIfShown()
+	end
 end
 function addon:showdata(fullargs,action,missionid)
 	self:Print(fullargs,",",missionid)
