@@ -38,7 +38,7 @@ stds.wow = {
 
         -- Namespaces, enums and mixins
         "BackdropTemplateMixin", "C_AddOns", "C_CurrencyInfo", "C_Garrison", "C_Item",
-        "C_QuestLog", "C_Timer", "Enum", "LibStub", "MenuUtil", "Mixin", "SOUNDKIT",
+        "C_QuestLog", "C_SpecializationInfo", "C_Timer", "Enum", "LibStub", "MenuUtil", "Mixin", "SOUNDKIT",
 
         -- API
         "BreakUpLargeNumbers", "ClearOverrideBindings", "CreateFrame", "DevTools_Dump",
@@ -123,6 +123,5 @@ files["GarrisonCommander.lua"] = {ignore = {
 files["quick.lua"] = {ignore = {
     "113/StopSpellCasting", "113/StopSpellCastingCleanup", -- gone; the code checks first
 }}
-files["MissionCache.lua"] = {ignore = {"113/GetSpecialization", "113/GetSpecializationInfo"}} -- deprecated (#27)
 files["PartyCache.lua"] = {ignore = {"113/trace"}} -- never defined (#23)
 files["Widgets.lua"] = {ignore = {"113/self"}} -- outside a method (#23)

@@ -22,7 +22,9 @@ local newcache=true
 local rushOrders="interface\\icons\\inv_scroll_12.blp"
 local rawget=rawget
 local time=time
-local tostring,GetSpecializationInfo,GetSpecialization=tostring,GetSpecializationInfo,GetSpecialization
+local tostring=tostring
+-- The GetSpecialization globals are deprecated aliases of these (#27).
+local GetSpecializationInfo,GetSpecialization=C_SpecializationInfo.GetSpecializationInfo,C_SpecializationInfo.GetSpecialization
 local empty={}
 local index={}
 local classes={}

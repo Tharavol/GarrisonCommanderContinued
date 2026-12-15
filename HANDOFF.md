@@ -112,7 +112,7 @@ ATTRIBUTION.md and #9). The release archive check fails if MSA reappears.
 No automated tests. CI (`.github/workflows/ci.yml`) runs luacheck and a packaging
 dry run with the archive check; run `luacheck .` locally (see CONTRIBUTING.md).
 The per-file ignores in `.luacheckrc` are a list of known problems: removed APIs
-(#19, #27) and names that are never defined (#23).
+(#19) and names that are never defined (#23).
 
 In game: the addon lives under `Interface\AddOns\GarrisonCommander\`. Do not write
 to the WoW directory without being asked. Use `/console scriptErrors 1` (or

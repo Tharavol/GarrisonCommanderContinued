@@ -7,6 +7,7 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 ### Fixed
 
 - Right-clicking a follower in a mission's party opens its menu again (follower name, "Ignore for this mission", and the followers to consider again); it errored since 11.0 removed `EasyMenu` ([#16](https://github.com/Tharavol/GarrisonCommanderContinued/issues/16)).
+- Mission rewards no longer depend on Blizzard's deprecated specialization functions, which exist only while the `loadDeprecationFallbacks` setting is on ([#27](https://github.com/Tharavol/GarrisonCommanderContinued/issues/27)).
 
 ### Removed
 
