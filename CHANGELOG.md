@@ -4,6 +4,10 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 
 ## [Unreleased]
 
+### Added
+
+- The "Big screen" option is back in the header menu: a wider mission table with each follower's available missions beside the follower list. Upstream had switched it off without explanation; it is off by default, untested on 12.x so far, and needs a `/reload` to apply ([#28](https://github.com/Tharavol/GarrisonCommanderContinued/issues/28)).
+
 ### Fixed
 
 - Hovering an item reward in the mission list no longer leaves the game's tooltip running tainted for the rest of the session. GarrisonCommander stopped and then restored the tooltip's update script to keep its own lines, and the restored script kept the addon's taint. That taint can spread to action buttons and is the likely cause of "GarrisonCommander tried to call the protected function" errors on action bars away from the garrison. The lines are now added after each tooltip refresh instead ([#29](https://github.com/Tharavol/GarrisonCommanderContinued/issues/29)).
