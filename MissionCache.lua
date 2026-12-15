@@ -17,9 +17,6 @@ local GMF=GMF
 local GSF=GSF
 local GMFMissions=GMFMissions
 local GSFMissions=GSFMissions
-local tostring=tostring
--- The GetSpecialization globals are deprecated aliases of these (#27).
-local GetSpecializationInfo,GetSpecialization=C_SpecializationInfo.GetSpecializationInfo,C_SpecializationInfo.GetSpecialization
 local index={}
 local classes={}
 local _G=_G
@@ -28,24 +25,6 @@ local new, del=ns.new,ns.del
 -- Mission caching is a bit different fron follower caching mission appears and disappears on a regular basis
 local module=addon:NewSubClass('MissionCache') --#module
 
-function addon:GetContainedItems(itemID,spec)
-	spec=spec or GetSpecializationInfo(GetSpecialization())
-	itemID=tostring(itemID)
-	local rc
-	local data=allRewards[itemID]
-	if type(data)=="string" then
-		rc,data=self:Deserialize(data) -- Deserialize wants a string
-		if rc then
-			allRewards[itemID]=data
-		else
-			data=false
-		end
-	end
-	if type(data)=="table" then
-		data=data[tostring(spec)] or data['*'] or false
-	end
-	return data
-end
 function module:OnInitialized()
   if module.initalized then return end
 --@debug@
@@ -150,7 +129,6 @@ function module:AddExtraData(mission)
 	for i=1,#typeClasses do
 		mission[typeClasses[i].key]=0
 	end
-	local spec=GetSpecializationInfo(GetSpecialization())
 	mission.numrewards=0
 	mission.xpBonus=0
 	mission.moreClasses=mission.moreClasses or {}
@@ -170,30 +148,10 @@ function module:AddExtraData(mission)
 				elseif mission.class ~= c.key  and c.key ~= "other" then
 					mission.moreClasses[c.key]=tonumber(mission.moreClasses[c.key] or 0) + value
 				end
-				if spec and v.itemID then
-					local sellvalue=0
-					local data=self:GetContainedItems(v.itemID,spec)
-					if data then
-						mission.bestItemID=v.itemID
-						local count=0
-						for i=1,#data do
-							---@type string|number?,string|number?,string|number
-							local cc,kk=strsplit('@',data[i])
-							cc=tonumber(cc) or 1
-							kk=tonumber(kk)
-							if (tonumber(cc) or 1) >= count then
-								local val,auction=self:GetMarketValue(kk)
-								if count<cc or (val and val > sellvalue) then
-									count=cc
-									sellvalue=val
-									mission.bestItemID=kk
-									mission.bestItemIDAuction=auction
-								end
-							end
-						end
-					else
-						sellvalue=self:GetMarketValue(v.itemID)
-					end
+				-- A container counts at its own price: the game doesn't say what it holds, and
+				-- the 2017 Wowhead drop tables that did are gone (#21).
+				if v.itemID then
+					local sellvalue=self:GetMarketValue(v.itemID)
 					if not tonumber(sellvalue) then
 						print(mission.missionID,"sellvalue for",v.itemID,"was non numeric:",sellvalue)
 						sellvalue=0

@@ -276,6 +276,7 @@ function addon:OnInitialized()
 	self:SafeRegisterEvent("GARRISON_MISSION_STARTED")
 	self:SafeRegisterEvent("QUEST_TURNED_IN")
 	self:HookMissionList()
+	self:SafeSecureHook("GarrisonMissionButtonRewards_OnEnter","AddRewardExtraTooltip")
 	self:CreatePrivateDb()
 	db=self.db.global
 	db.seen=nil -- Removed in 2.6.9
@@ -2173,21 +2174,10 @@ function addon:AddRewards(frame, rewards, numRewards)
 		local mission=frame.info
 		local missionID=mission.missionID
 		local moreClasses=self:GetMissionData(missionID,'moreClasses')
-		local bestItemID=self:GetMissionData(missionID,'bestItemID')
 		local pseudoGold
-		local extraItem
 		local rw=new()
 		for _, reward in pairs(rewards) do
 			tinsert(rw,reward)
-		end
-		if bestItemID then
-			numRewards=numRewards+1
-			extraItem=new()
-			extraItem.itemID=bestItemID
-			extraItem.best=true
-			extraItem.quantity=1
-			extraItem.auction=self:GetMissionData(missionID,'bestItemIDAuction')
-			tinsert(rw,extraItem)
 		end
 		if moreClasses and moreClasses.gold then
 			numRewards=numRewards+1
@@ -2203,11 +2193,6 @@ function addon:AddRewards(frame, rewards, numRewards)
 				frame.Rewards[index]:SetPoint("RIGHT", frame.Rewards[index-1], "LEFT", 15, 0);
 			end
 			local Reward = frame.Rewards[index];
-			if not Reward.ScriptHooked then
-				Reward.ScriptHooked=true
-				self:SafeSecureHookScript(Reward,"OnEnter",function(base) addon:AddRewardExtraTooltip(base,true) end)
-        self:SafeSecureHookScript(Reward,"OnLeave",function(base) addon:AddRewardExtraTooltip(base,false) end)
-			end
 			Reward.Quantity:Hide();
 			Reward.itemID = nil;
 			Reward.currencyID = nil;
@@ -2297,9 +2282,6 @@ function addon:AddRewards(frame, rewards, numRewards)
 		if pseudoGold then
 			del(pseudoGold)
 		end
-		if extraItem then
-			del(extraItem)
-		end
 		del(rw)
 	end
 	for i = (numRewards + 1), #frame.Rewards do
@@ -2307,59 +2289,17 @@ function addon:AddRewards(frame, rewards, numRewards)
 	end
 	return numRewards
 end
-local savedUpdate
-function addon:AddRewardExtraTooltip(this,enter)
+-- Runs after Blizzard's GarrisonMissionButtonRewards_OnEnter, which item rewards also call
+-- on every tooltip refresh. It used to stop GameTooltip's OnUpdate to keep its lines, and
+-- putting Blizzard's handler back from here left GameTooltip running tainted, which can
+-- spread to action buttons (#29).
+function addon:AddRewardExtraTooltip(this)
 	local tip=GameTooltip
-	if (enter and not savedUpdate) then
-	   savedUpdate=tip:GetScript("OnUpdate")
-	   tip:SetScript("OnUpdate",function() end)
-	end
-  if (not enter and savedUpdate) then
-     tip:SetScript("OnUpdate",savedUpdate)
-     savedUpdate=nil
-  end
-	local itemID=tostring(this.itemID)
-	if itemID and this.best then
-		local _,l,_,_,_,_,_,_,_,_,buy=GetItemInfo(this.itemID)
-		local value,auction=self:GetMarketValue(l)
-		tip:AddDoubleLine(SELL_PRICE,GetMoneyString(buy))
-		if auction then
-			tip:AddLine(TOKEN_CURRENT_AUCTION_VALUE:format(value))
-		end
-	elseif itemID then
-		local creates=self:GetContainedItems(itemID)
-		if creates then
-			tip:AddLine(REWARDS,C:Green())
-			local total=0
-			for _,v in pairs(creates) do
-				---@type string|number?,string|number?
-				local c=strsplit('@',v)
-				c=tonumber(c) or 1
-				total=total+(tonumber(c) or 1)
-			end
-			for _,v in pairs(creates) do
-				---@type string|number?,string|number?
-				local c,k=strsplit('@',v)
-				c=tonumber(c) or 1
-				k=tonumber(k) or -1
-				local _,l,_,_,_,_,_,_,_,t=GetItemInfo(k)
-				local buy,source=self:GetMarketValue(l or k)
-				if l then
-					tip:AddDoubleLine(format("|T%s:16|t %s %3.2f%%",t,l,c/total*100),
-					--tip:AddDoubleLine(format("link:%s %s",t,l),
-						GetMoneyString(buy) .. ' ' .. source)
-				else
-					tip:AddDoubleLine(format("%s (%s) %3.2f%%",UNKNOWN,k,c/total*100),
-					--tip:AddDoubleLine(format("link:%s %s",t,l),
-						GetMoneyString(buy) .. ' ' .. source)
-				end
-			end
-			tip:AddDoubleLine(L["Drop rate updated"],date("%Y-%m-%d %H:%M:%S",tonumber(ns.wowhead_update)))
-		end
-	else
-		return
-	end
-	if not self.AuctionPrices then
+	if not this.itemID or tip:GetOwner()~=this then return end
+	local value,source=self:GetMarketValue(this.itemID)
+	if source~="Vendor" and value>0 then -- the item tooltip already shows the vendor price
+		tip:AddLine(TOKEN_CURRENT_AUCTION_VALUE:format(GetMoneyString(value)))
+	elseif not self.AuctionPrices then
 		tip:AddLine(L["Using vendor prices\nInstall an auction management addon to get auction prices"],C:Red())
 	end
 	tip:Show()

@@ -38,7 +38,6 @@
 ## X-Website: https://github.com/Tharavol/GarrisonCommanderContinued
 ## X-Embeds: LibInit
 embeds.xml
-wowhead.lua
 localization.lua
 Init.lua
 Widgets.lua

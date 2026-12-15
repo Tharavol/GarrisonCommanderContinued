@@ -6,6 +6,7 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 
 ### Fixed
 
+- Hovering an item reward in the mission list no longer leaves the game's tooltip running tainted for the rest of the session. GarrisonCommander stopped and then restored the tooltip's update script to keep its own lines, and the restored script kept the addon's taint. That taint can spread to action buttons and is the likely cause of "GarrisonCommander tried to call the protected function" errors on action bars away from the garrison. The lines are now added after each tooltip refresh instead ([#29](https://github.com/Tharavol/GarrisonCommanderContinued/issues/29)).
 - Right-clicking a follower in a mission's party opens its menu again (follower name, "Ignore for this mission", and the followers to consider again); it errored since 11.0 removed `EasyMenu` ([#16](https://github.com/Tharavol/GarrisonCommanderContinued/issues/16)).
 - Mission rewards no longer depend on Blizzard's deprecated specialization functions, which exist only while the `loadDeprecationFallbacks` setting is on ([#27](https://github.com/Tharavol/GarrisonCommanderContinued/issues/27)).
 - The "Sort missions by" option orders the mission list again. Since Blizzard's list became a scroll box (10.0) it re-sorted the missions itself, so every option showed Blizzard's order ([#19](https://github.com/Tharavol/GarrisonCommanderContinued/issues/19)).
@@ -23,6 +24,7 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 
 ### Removed
 
+- The container contents and drop rates in reward tooltips, and the extra "best item" icon beside a mission's rewards. They came from Wowhead data scraped in 2017, and the game offers no way to list what a container holds. A container now counts at its own vendor or auction price in the mission's estimated gold value, and item rewards show their auction value when an auction addon provides one ([#21](https://github.com/Tharavol/GarrisonCommanderContinued/issues/21)).
 - The follower page's trait counters and their category dropdown, which never appeared: upstream had switched them off, and the dropdown was built on `EasyMenu`. Nothing visible changes ([#17](https://github.com/Tharavol/GarrisonCommanderContinued/issues/17)).
 
 ## [3.13.4] - 2026-12-14

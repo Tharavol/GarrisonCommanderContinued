@@ -68,7 +68,6 @@ MissionControl.lua      one-click mission starts (command table)
 ShipYard.lua, ShipControl.lua   the same for the shipyard
 MissionCompletion.lua   automatic mission completion
 FollowerPage.lua, FollowerRecruiting.lua, BuildingPage.lua   other tabs
-wowhead.lua             reward data scraped from Wowhead in 2017
 localization.lua        all locales
 RelNotes.lua            in-game help text and release notes (edited by hand)
 libs/                   LibDeformat committed; the rest fetched via .pkgmeta
@@ -126,8 +125,3 @@ to the WoW directory without being asked. Use `/console scriptErrors 1` (or
 BugSack), and `/reload` after every change. The packager fetches LibInit, Ace3
 and LibItemUpgradeInfo; for a local install, copy them from a release zip or the
 original addon.
-
-## Open questions
-
-- **wowhead.lua** is scraped third-party data. Planned to be replaced with live
-  API data (milestone 3.15.0).

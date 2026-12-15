@@ -32,7 +32,7 @@ stds.wow = {
 
         -- Namespaces, enums and mixins
         "BackdropTemplateMixin", "C_AddOns", "C_CurrencyInfo", "C_Garrison", "C_Item",
-        "C_QuestLog", "C_SpecializationInfo", "C_Timer", "Enum", "LibStub", "MenuUtil", "Mixin", "ScrollBoxListMixin", "SOUNDKIT",
+        "C_QuestLog", "C_Timer", "Enum", "LibStub", "MenuUtil", "Mixin", "ScrollBoxListMixin", "SOUNDKIT",
 
         -- API
         "BreakUpLargeNumbers", "ClearOverrideBindings", "CreateFrame", "DevTools_Dump",
@@ -94,14 +94,14 @@ stds.gcenv = {
     globals = {
         "addon", "AceGUI", "AddBackdrop", "C", "D", "G", "I", "L", "del", "new", "toc",
         "EnsureBackdrop", "GMF", "GMFMissions", "GSF", "GSFMissions", "holdEvents",
-        "releaseEvents", "allRewards", "blacklist",
+        "releaseEvents", "blacklist",
         "GetItemInfo", "GetItemCount",
     },
 }
 
 -- Files that don't call ns.Configure() see only _G.
 -- Nor does GarrisonCommanderLoader, a separate addon (#29).
-for _, f in ipairs({"Init.lua", "RelNotes.lua", "localization.lua", "wowhead.lua", "GarrisonCommanderLoader"}) do
+for _, f in ipairs({"Init.lua", "RelNotes.lua", "localization.lua", "GarrisonCommanderLoader"}) do
     files[f] = {std = "lua51+wow"}
 end
 
@@ -109,7 +109,6 @@ end
 -- trailing spaces are part of the key, and release notes are prose.
 files["localization.lua"].ignore = {"612", "631"}
 files["RelNotes.lua"].max_line_length = false
-files["wowhead.lua"].max_line_length = false -- generated data; #21 removes the file
 
 -- Known problems, each tracked. Remove an entry when its issue is fixed.
 files["GarrisonCommander.lua"] = {ignore = {
