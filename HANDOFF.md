@@ -69,6 +69,7 @@ MissionCompletion.lua   automatic mission completion
 FollowerPage.lua, FollowerRecruiting.lua, BuildingPage.lua   other tabs
 wowhead.lua             reward data scraped from Wowhead in 2017
 localization.lua        all locales
+RelNotes.lua            in-game help text and release notes (edited by hand)
 loader/                 a separate small loader addon; not loaded from this folder
 libs/                   LibDeformat committed; the rest fetched via .pkgmeta
 ```

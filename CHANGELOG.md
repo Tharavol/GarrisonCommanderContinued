@@ -4,6 +4,10 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 
 ## [Unreleased]
 
+### Changed
+
+- The in-game release notes (help panel) include 3.13.3; they stopped at 3.13.2. Upstream files nothing used (`RelNotes.bak`, `RelNotes.json`, `doc.txt`, and the 2.x `CHANGELOG.txt`, still in upstream's repository) are removed ([#12](https://github.com/Tharavol/GarrisonCommanderContinued/issues/12)).
+
 ## [3.13.3] - 2026-12-14
 
 First release of GarrisonCommander Continued, for patch 12.1.7.
@@ -30,4 +34,4 @@ First release of GarrisonCommander Continued, for patch 12.1.7.
 
 ## Upstream releases
 
-Releases up to 3.13.2 (2026-10-04) were published by Alar of Daggerspine. Their notes are in [CHANGELOG.txt](CHANGELOG.txt) and on the [upstream repository](https://github.com/alarofrunetotem/GarrisonCommander).
+Releases up to 3.13.2 (2026-10-04) were published by Alar of Daggerspine. Their notes are in the in-game help (`RelNotes.lua`), and older ones (2.4.7 to 2.12.0) in [upstream's CHANGELOG.txt](https://github.com/alarofrunetotem/GarrisonCommander/blob/3.13.2/CHANGELOG.txt).

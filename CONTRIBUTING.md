@@ -33,7 +33,7 @@ Changes that touch the mission UI get an in-game check before they're committed:
 
 ## Releasing
 
-1. In [CHANGELOG.md](CHANGELOG.md), rename `[Unreleased]` to the version and date, and list anything not checked in the game under "Known gaps".
+1. In [CHANGELOG.md](CHANGELOG.md), rename `[Unreleased]` to the version and date, and list anything not checked in the game under "Known gaps". Add a short entry for the version at the top of the release notes in `RelNotes.lua`: the in-game help shows them, and the client reads at most five lines of an entry.
 2. Commit as `Release x.y.z`, then push an `x.y.z` tag, with no `v` prefix: LibInit reads the version as a number, and `v3.13.3` would come out as 313 rather than 31303. The release workflow builds the zip with the BigWigs packager, checks its contents, and publishes it with this version's CHANGELOG section as the notes. It stops before publishing if CHANGELOG.md has no `## [x.y.z]` section.
    For a test build, push `x.y.z-beta.N` (or `-alpha.N`) instead. The pre-release workflow publishes it as a GitHub pre-release, using `[Unreleased]` if there is no section for the version yet.
 3. When the workflow is green, close the issues that shipped and the milestone. Milestones don't close on their own.
