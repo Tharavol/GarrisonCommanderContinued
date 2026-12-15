@@ -27,7 +27,8 @@ the packager builds a `GarrisonCommander` folder from it (`package-as`).
 
 Repository set up on 2026-12-14 from upstream 3.13.2. **3.13.3**, the first
 release for 12.1.7, shipped on 2026-12-14; `CHANGELOG.md` lists its changes and
-known gaps. Next is milestone 3.13.4. The
+known gaps. **3.13.4** (tooling and cleanup) followed the same day. Next is
+milestone 3.14.0. The
 community API shims are gone: removed item functions (`GetItemInfo`,
 `GetItemCount`) are aliased to `C_Item` in the addon's own environment
 (`ns.Configure()`, `Init.lua`), never in `_G`. A file that doesn't call

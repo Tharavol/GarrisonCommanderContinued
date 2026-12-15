@@ -24,6 +24,10 @@ self:Wiki([[
 typing /gac silent in chat will eliminate every chat message from GarrisonCommander
 ]])
 self:HF_Paragraph('Release Notes')
+self:RelNotes(3,13,4,[[
+Cleanup: removed the unused loader addon and leftover files
+No change in how the addon plays
+]])
 self:RelNotes(3,13,3,[[
 Toc: 12.1.7
 Fix: Lua errors at the command table and the shipyard on 12.1.7

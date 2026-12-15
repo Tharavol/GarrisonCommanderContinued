@@ -4,10 +4,20 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 
 ## [Unreleased]
 
+## [3.13.4] - 2026-12-14
+
+Tooling and cleanup. Nothing changes in how the addon plays.
+
 ### Changed
 
 - The in-game release notes (help panel) include 3.13.3; they stopped at 3.13.2. Upstream files nothing used (`RelNotes.bak`, `RelNotes.json`, `doc.txt`, and the 2.x `CHANGELOG.txt`, still in upstream's repository) are removed ([#12](https://github.com/Tharavol/GarrisonCommanderContinued/issues/12)).
 - The unfinished `GarrisonCommanderLoader` addon is removed. It shipped inside the `GarrisonCommander` folder, where the game never loaded it, and GarrisonCommander already loads with the Blizzard garrison UI ([#13](https://github.com/Tharavol/GarrisonCommanderContinued/issues/13)).
+- Development only: luacheck and CI on every push ([#10](https://github.com/Tharavol/GarrisonCommanderContinued/issues/10)), issue templates and a daily TOC Interface check ([#11](https://github.com/Tharavol/GarrisonCommanderContinued/issues/11)), the drag debug output uses `GetMouseFoci` ([#14](https://github.com/Tharavol/GarrisonCommanderContinued/issues/14)), and an unused `loadstring` filter builder is removed ([#15](https://github.com/Tharavol/GarrisonCommanderContinued/issues/15)).
+
+### Known gaps
+
+- Not loaded in the game before release. The addon code is unchanged apart from debug-only lines and dead code; the package differs from 3.13.3 by the removed `loader/` folder and the new release-notes entry.
+- The mission table still can't be moved ([#26](https://github.com/Tharavol/GarrisonCommanderContinued/issues/26), planned for 3.14.0).
 
 ## [3.13.3] - 2026-12-14
 
