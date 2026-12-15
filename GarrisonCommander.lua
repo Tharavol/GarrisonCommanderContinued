@@ -213,9 +213,15 @@ local sorters={
 		end,
 
 }
+-- A mission whose key could not be computed has none and sorts last. Keys of different
+-- types are never compared directly, so one bad key can't stop the whole sort.
 local function sortfuncAvailable(a,b)
-	if sortKeys[a.missionID] ~= sortKeys[b.missionID] then
-		return sortKeys[a.missionID] < sortKeys[b.missionID]
+	local ka,kb=sortKeys[a.missionID],sortKeys[b.missionID]
+	if ka ~= kb then
+		if ka==nil then return false end
+		if kb==nil then return true end
+		if type(ka)~=type(kb) then return type(ka) < type(kb) end
+		return ka < kb
 	else
 		return strcmputf8i(a.name, b.name) < 0
 	end
@@ -237,7 +243,7 @@ function addon:SortMissions(list)
 	if not dataProvider then return end
 	for _,mission in pairs(list.availableMissions) do
 		local rc,result =pcall(f,mission)
-		sortKeys[mission.missionID]=rc and result or 0
+		if rc then sortKeys[mission.missionID]=result else sortKeys[mission.missionID]=nil end
 --@debug@
 		if not rc then self:Print("Sort error",mission.name,mission.missionID,result) end
 --@end-debug@

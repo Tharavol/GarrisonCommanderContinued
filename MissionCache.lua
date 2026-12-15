@@ -151,7 +151,8 @@ function module:AddExtraData(mission)
 				-- A container counts at its own price: the game doesn't say what it holds, and
 				-- the 2017 Wowhead drop tables that did are gone (#21).
 				if v.itemID then
-					local sellvalue=self:GetMarketValue(v.itemID)
+					-- addon's, not self's: OnInitialized sets it on addon after this module exists.
+					local sellvalue=addon:GetMarketValue(v.itemID)
 					if not tonumber(sellvalue) then
 						print(mission.missionID,"sellvalue for",v.itemID,"was non numeric:",sellvalue)
 						sellvalue=0
