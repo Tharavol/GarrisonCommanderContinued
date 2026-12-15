@@ -4,6 +4,10 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 
 ## [Unreleased]
 
+## [3.15.1] - 2026-12-15
+
+GarrisonCommander now loads only at the Draenor mission table and shipyard, through the new GarrisonCommanderLoader addon. Mission sorting works again, menus use Blizzard's current menu system, the 2017 Wowhead reward data is gone, and the bundled libraries are updated. This release covers milestones 3.14.0, 3.15.0 and 3.15.1.
+
 ### Added
 
 - The "Big screen" option is back in the header menu: a wider mission table with each follower's available missions beside the follower list. Upstream had switched it off without explanation; it is off by default and needs a `/reload` to apply ([#28](https://github.com/Tharavol/GarrisonCommanderContinued/issues/28)).

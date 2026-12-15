@@ -24,6 +24,12 @@ self:Wiki([[
 typing /gac silent in chat turns GarrisonCommander's chat messages off (or back on)
 ]])
 self:HF_Paragraph('Release Notes')
+self:RelNotes(3,15,1,[[
+Loads only at the Draenor mission table and shipyard (new GarrisonCommanderLoader addon: keep it enabled)
+Fix: mission sorting, party right-click menu, action bar errors after hovering rewards
+New: Big screen option (off by default); works with mover addons such as BlizzMove
+Removed: container contents from the 2017 Wowhead data
+]])
 self:RelNotes(3,13,4,[[
 Cleanup: removed the unused loader addon and leftover files
 No change in how the addon plays
