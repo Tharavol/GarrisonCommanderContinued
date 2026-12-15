@@ -39,10 +39,13 @@ In-game passes on 12.1.7 are logged in #1. The last one, on the build that becam
 issues passed an in-game check on 2026-12-15 and are closed; 3.14.0 is not
 released yet.
 
-**Waiting for an in-game check** (on `main`, unreleased): #29 (load only at the
-tables, and the GameTooltip taint behind an action-bar "blocked" error in a
-delve), #21 (Wowhead data removed), #20 (libraries pinned), #23 (code polish)
-and #28 (big screen restored, untested on 12.x). #29 and #28 have no milestone.
+A second in-game pass on 2026-12-15 (build 17533b5) checked #20, #21, #23, #28
+and #29, and they are closed. It found three bugs, fixed before closing: the
+auction string Blizzard removes from addons' reach, and the price function being
+called on the wrong object and created too late. Since #29, GarrisonCommander
+loads while the mission table is already shown, so setup code can't assume a
+module's `OnInitialized` has run before the list asks for data. Not yet checked
+in the game: see `[Unreleased]`'s known gaps in CHANGELOG.md.
 
 The work is planned as milestones on GitHub, in order:
 

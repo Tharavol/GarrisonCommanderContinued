@@ -6,7 +6,7 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 
 ### Added
 
-- The "Big screen" option is back in the header menu: a wider mission table with each follower's available missions beside the follower list. Upstream had switched it off without explanation; it is off by default, untested on 12.x so far, and needs a `/reload` to apply ([#28](https://github.com/Tharavol/GarrisonCommanderContinued/issues/28)).
+- The "Big screen" option is back in the header menu: a wider mission table with each follower's available missions beside the follower list. Upstream had switched it off without explanation; it is off by default and needs a `/reload` to apply ([#28](https://github.com/Tharavol/GarrisonCommanderContinued/issues/28)).
 
 ### Fixed
 
@@ -31,6 +31,11 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 
 - The container contents and drop rates in reward tooltips, and the extra "best item" icon beside a mission's rewards. They came from Wowhead data scraped in 2017, and the game offers no way to list what a container holds. A container now counts at its own vendor or auction price in the mission's estimated gold value, and item rewards show their auction value when an auction addon provides one ([#21](https://github.com/Tharavol/GarrisonCommanderContinued/issues/21)).
 - The follower page's trait counters and their category dropdown, which never appeared: upstream had switched them off, and the dropdown was built on `EasyMenu`. Nothing visible changes ([#17](https://github.com/Tharavol/GarrisonCommanderContinued/issues/17)).
+
+### Known gaps
+
+- The release of the follower upgrade key bindings when the table closes (#29) was not checked in the game: no follower could take an upgrade. Keys worked normally before and after opening the table.
+- `## AllowLoadGameType: mainline` was not checked in a non-retail client.
 
 ## [3.13.4] - 2026-12-14
 
