@@ -3,7 +3,7 @@
 Context for picking this project up on another machine, or in a fresh AI session.
 Update this file whenever something below stops being true.
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-15
 
 ## What this is
 
@@ -35,8 +35,14 @@ community API shims are gone: removed item functions (`GetItemInfo`,
 `ns.Configure()` needs its own `local` alias.
 
 In-game passes on 12.1.7 are logged in #1. The last one, on the build that became
-3.13.3, found no errors at the command table or the shipyard. The mission table
-can't be moved (upstream behavior); #26 plans that for 3.14.0.
+3.13.3, found no errors at the command table or the shipyard. Milestone 3.14.0's
+issues passed an in-game check on 2026-12-15 and are closed; 3.14.0 is not
+released yet.
+
+**Waiting for an in-game check** (on `main`, unreleased): #29 (load only at the
+tables, and the GameTooltip taint behind an action-bar "blocked" error in a
+delve), #21 (Wowhead data removed), #20 (libraries pinned), #23 (code polish)
+and #28 (big screen restored, untested on 12.x). #29 and #28 have no milestone.
 
 The work is planned as milestones on GitHub, in order:
 
@@ -109,6 +115,16 @@ ATTRIBUTION.md and #9). The release archive check fails if MSA reappears.
   (`HookMissionList`), and the mission sort is applied to its data provider after
   `MissionList:Update` (#19). Raw hooks remain only on GarrisonCommander's own
   Mission Control buttons.
+- **Never set a script on a Blizzard frame from addon code**, even to put
+  Blizzard's own handler back: the handler then runs tainted. Restoring
+  `GameTooltip`'s OnUpdate this way tainted action buttons through their
+  `UpdateTooltip`, and blocked `SetAttribute` on action bars in a delve (#29).
+  Add tooltip lines from a `hooksecurefunc` on the function that fills the
+  tooltip instead.
+- Blizzard shows the mission table (`ShowGarrisonMissionFrameForFollowerType`)
+  before addon handlers for `GARRISON_MISSION_NPC_OPENED` run, so an addon
+  loaded from that event finds the frame already shown and must set itself up
+  without waiting for `OnShow` (`addon:SetupShownFrames`, #29).
 - The #18 audit (an issue comment) lists every Blizzard hook target and frame
   field the addon uses, checked against 12.1.7. Recheck it when a patch changes
   `Blizzard_GarrisonUI`.
@@ -117,11 +133,12 @@ ATTRIBUTION.md and #9). The release archive check fails if MSA reappears.
 
 No automated tests. CI (`.github/workflows/ci.yml`) runs luacheck and a packaging
 dry run with the archive check; run `luacheck .` locally (see CONTRIBUTING.md).
-The per-file ignores in `.luacheckrc` are a list of known problems: one removed
-API with a fallback, and names that are never defined (#23).
+Every luacheck warning is on; the per-file ignores in `.luacheckrc` are removed
+Blizzard functions that the code checks for before calling (#23).
 
-In game: the addon lives under `Interface\AddOns\GarrisonCommander\`. Do not write
+In game: the addon lives under `Interface\AddOns\GarrisonCommander\`, with the
+loader in the sibling `Interface\AddOns\GarrisonCommanderLoader\`. Do not write
 to the WoW directory without being asked. Use `/console scriptErrors 1` (or
 BugSack), and `/reload` after every change. The packager fetches LibInit, Ace3
-and LibItemUpgradeInfo; for a local install, copy them from a release zip or the
-original addon.
+and LibItemUpgradeInfo; for a local install, copy them from a release zip. The
+original addon's LibInit (minor 84) is too old: `Init.lua` refuses it (#20).

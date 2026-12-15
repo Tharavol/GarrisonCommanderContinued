@@ -21,14 +21,14 @@ CI runs [luacheck](https://github.com/lunarmodules/luacheck) and a packaging dry
 
 `.luacheckrc` lists the WoW globals the addon reads, checked against the 12.1.7 UI source. When code starts using another WoW global, confirm it exists on the current client, then add it there. An "undefined variable" warning for a Blizzard name usually means the API was removed.
 
-Most files run in the private environment from `ns.Configure()`, so their own "globals" are listed in the `gcenv` std, which doesn't apply to files that don't call it. Upstream's style warnings are ignored for now (#23), and the per-file ignores at the end name the issue that removes each one.
+Most files run in the private environment from `ns.Configure()`, so their own "globals" are listed in the `gcenv` std, which doesn't apply to files that don't call it. `GarrisonCommanderLoader/` is a separate addon and doesn't call it either. Every luacheck warning is on (#23). The per-file ignores at the end are the only exceptions: removed Blizzard functions that the code checks for before calling.
 
 ## Checking in the game
 
 Changes that touch the mission UI get an in-game check before they're committed:
 
-1. Copy the changed files to `World of Warcraft/_retail_/Interface/AddOns/GarrisonCommander`.
-2. Run `/reload` with `/console scriptErrors 1` (or BugSack) on.
+1. Copy the changed files to `World of Warcraft/_retail_/Interface/AddOns/GarrisonCommander`. The loader's files go to the sibling folder `GarrisonCommanderLoader`, not inside `GarrisonCommander`.
+2. Run `/reload` with `/console scriptErrors 1` (or BugSack) on. GarrisonCommander loads only when a table opens, so a load error appears then, not at login.
 3. Open the command table, and the shipyard if the change touches it.
 4. Note in the commit message what was checked in the game and what wasn't.
 

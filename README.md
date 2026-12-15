@@ -10,9 +10,12 @@ This is a continuation of [GarrisonCommander](https://github.com/alarofrunetotem
 - **Proposed party** for each mission, with a button to fill it in.
 - **Mission control**: start every mission that meets your rules, in one click.
 - **Per-mission follower exclusions**: ignore a follower for one mission, or ignore maxed or busy followers everywhere.
-- **Mission sorting**, and a movable mission panel.
+- **Mission sorting.**
+- **Works with mover addons** such as BlizzMove: GarrisonCommander's header moves with the mission table and the shipyard.
+- **Big screen** (optional, off by default): a wider mission table with each follower's available missions beside the follower list.
 - **Tooltips** that list the followers who counter a mission's threats, with each countered trait or ability shown.
 - **Shipyard support**: the same help for naval missions.
+- **Minimap shortcuts**: Ctrl-click the expansion landing page button for the garrison report, Shift-click for the class hall, Ctrl-Shift-click for the Battle for Azeroth report and Ctrl-Alt-click for the covenant sanctum.
 
 ## Installation
 
@@ -26,7 +29,7 @@ GarrisonCommanderLoader loads GarrisonCommander when a garrison mission table or
 
 ## Usage
 
-Open the command table in your garrison. GarrisonCommander loads when the table opens.
+Open the command table in your garrison. GarrisonCommander loads when the table opens, and its `/gac` commands work from then until you log out or `/reload`.
 
 | Command | Effect |
 | --- | --- |
