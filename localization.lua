@@ -1,5 +1,4 @@
-local me,ns=...
-local lang=GetLocale()
+local me=...
 local l=LibStub("AceLocale-3.0")
 local L=l:NewLocale(me,"enUS",true,true)
 L["%1$d%% lower than %2$d%%. Lower %s"] = true

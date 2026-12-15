@@ -73,19 +73,16 @@ function qm:RunQuick()
 		HideUIPanel(main)
 		return
 	end
-	while not qm.Mission do
+	if not qm.Mission then
 		if completeButton and completeButton:IsVisible() then
 			completeButton:Click()
 			return -- Waits to be rescheduled by mission completion
 		end
 		if not main.MissionControlTab:IsVisible() then
 			if main.tabMC then main.tabMC:Click() end
-			break
-		end
-		if (main.MissionControlTab.runButton:IsEnabled()) then
+		elseif main.MissionControlTab.runButton:IsEnabled() then
 			main.MissionControlTab.runButton:Click()
 		end
-		break -- Never loop or we get stuck
 	end
 	watchdog=watchdog+1
 	if watchdog > 10 then

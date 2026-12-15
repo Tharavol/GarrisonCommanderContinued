@@ -10,16 +10,10 @@ std = "lua51+wow+gcenv"
 -- third-party code, linted by its own authors.
 exclude_files = {".luarocks/**", ".luarocks", "lua_modules/**", "libs/**"}
 
--- Upstream's code carries these warnings by the hundreds: unused variables and
--- arguments, shadowing, empty blocks, whitespace and line length. They are
--- ignored for now; #23 brings them to zero and removes this list. Undefined and
--- global-write checks (11x) stay on: they catch removed WoW APIs.
-ignore = {
-    "211", "212", "213", "231", "241", "311",
-    "411", "412", "413", "421", "422", "431", "432",
-    "511", "512", "542",
-    "611", "612", "613", "614", "621", "631",
-}
+-- Lines up to 160 characters; the user-facing strings in L[...] calls are often
+-- longer than 120 on their own. "self" is implicit in methods and often unused.
+max_line_length = 160
+self = false
 
 stds.wow = {
     globals = {
@@ -109,6 +103,12 @@ stds.gcenv = {
 for _, f in ipairs({"Init.lua", "minimap.lua", "RelNotes.lua", "localization.lua", "wowhead.lua"}) do
     files[f] = {std = "lua51+wow"}
 end
+
+-- Data files. Localization keys and values are long-bracket strings whose
+-- trailing spaces are part of the key, and release notes are prose.
+files["localization.lua"].ignore = {"612", "631"}
+files["RelNotes.lua"].max_line_length = false
+files["wowhead.lua"].max_line_length = false -- generated data; #21 removes the file
 
 -- Known problems, each tracked. Remove an entry when its issue is fixed.
 files["GarrisonCommander.lua"] = {ignore = {

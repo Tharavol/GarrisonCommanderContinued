@@ -130,8 +130,8 @@ local function dump(tip,data,indent)
 	for k,v in kpairs(data) do
 		local color
 		if type(v)=="number" then color="Cyan"
-		elseif type(v)=="string" then 
-			color="Yellow" 
+		elseif type(v)=="string" then
+			color="Yellow"
 			if k=="description" then v =v:sub(1,10) else v=v:sub(1,30) end
 		elseif type(v)=="boolean" then v=v and 'True' or 'False' color="White"
 		elseif type(v)=="table" then color="Green"
@@ -409,9 +409,9 @@ function module:AddMenu()
 --@debug@
 	print("Adding Menu",GCS.Menu,GSF.MissionTab:IsVisible(),GSF.FollowerTab:IsVisible())
 --@end-debug@
-	local menu,size
+	local menu
 	self.currentmenu=GSF.FollowerTab
-	menu,size=self:CreateOptionsLayer('SHIPMOVEPANEL','SHIPENHA','SGCSKIPEPIC','SGCMINLEVEL','SGCRIG')
+	menu=self:CreateOptionsLayer('SHIPMOVEPANEL','SHIPENHA','SGCSKIPEPIC','SGCMINLEVEL','SGCRIG')
 --@debug@
 	self:AddOptionToOptionsLayer(menu,'DBG')
 	self:AddOptionToOptionsLayer(menu,'TRC')
@@ -521,60 +521,3 @@ do
 		end
 	end
 end
---[[ Follower
-displayHeight = 0.25
-followerTypeID = 2
-iLevel = 600
-isCollected = true
-classAtlas = Ships_TroopTransport-List
-garrFollowerID = 0x00000000000001E2
-displayScale = 95
-level = 100
-quality = 3
-portraitIconID = 0
-isFavorite = false
-xp = 1500
-texPrefix = Ships_TroopTransport
-className = Transport
-classSpec = 53
-name = Chen's Favorite Brew
-followerID = 0x00000000011E4D8F
-height = 0.30000001192093
-displayID = 63894
-scale = 110
-levelXP = 40000
---]]
---[[ Mission
-followerTypeID = 2
-description = Hellscream has posted a sub near the Horde's main base on Ashran. Take that sub out. Alliance, that means you, too. Factional hatreds have no place here.
-cost = 150
-adjustedPosX = 798
-duration = 8 hr
-adjustedPosY = -246
-durationSeconds = 28800
-state = -2
-inProgress=false
-typePrefix = ShipMissionIcon-Treasure
-typeAtlas = ShipMissionIcon-Treasure-Mission
-offerTimeRemaining = 19 days 1 hr
-level = 100
-offeredGarrMissionTextureID = 0
-offerEndTime = 1681052.25
-mapPosY = -246
-type = Ship-Treasure
-name = Warspear Fishing
-iLevel = 0
-numRewards = 1
-rewards = [table: 000000004D079210]
-hasBonusEffect = false
-numFollowers = 2
-costCurrencyTypesID = 1101
-followers = [table: 000000004D0791C0]
-missionID = 563
-canStart = false
-location = [ph]
-isRare = false
-mapPosX = 798
-locPrefix = GarrMissionLocation-TannanSea
---]]
---view mission button GSF.MissionTab.MissionList.CompleteDialog.BorderFrame.ViewButton

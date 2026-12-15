@@ -17,6 +17,7 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 
 - The mission table and the shipyard can be moved with a mover addon such as BlizzMove, and GarrisonCommander's header moves with them. The header now follows the frame instead of holding it in place, so without a mover the table opens where Blizzard places it, about 50 pixels higher than before ([#26](https://github.com/Tharavol/GarrisonCommanderContinued/issues/26)).
 - GarrisonCommander no longer replaces Blizzard's mission list, mission page close button and tab scripts; it runs after them instead. This should leave less taint in Blizzard's garrison UI ([#19](https://github.com/Tharavol/GarrisonCommanderContinued/issues/19)).
+- Development only: luacheck runs with all of its warnings, and the code has none. Unused variables, dead code and shadowed names are gone, and lines are at most 160 characters ([#23](https://github.com/Tharavol/GarrisonCommanderContinued/issues/23)).
 
 ### Removed
 

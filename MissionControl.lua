@@ -174,7 +174,6 @@ do
 	end
 	local timeElapsed=0
 	local currentMission=0
-	local x=0
 	function module:CalculateMissions(this,elapsed)
 		local GMC=GMF.MissionControlTab
 		addon.db.global.news.MissionControl=true
@@ -183,7 +182,6 @@ do
 		if (#aMissions == 0 ) then
 			if timeElapsed >= 1 then
 				currentMission=0
-				x=0
 				self:Unhook(this,"OnUpdate")
 				GMC.list.widget:SetTitle(READY)
 				GMC.list.widget:SetTitleColor(C.Green())
@@ -201,7 +199,6 @@ do
 			if (currentMission > #aMissions) then
 				wipe(aMissions)
 				currentMission=0
-				x=0
 				timeElapsed=0.5
 			else
 				local missionID=aMissions[currentMission]
@@ -667,7 +664,8 @@ function module:BuildChance()
 		module:Refresh()
 	end)
 	GMC.cs:SetValue(settings.minimumChance)
-	GMC.ck=factory:Checkbox(frame,settings.useOneChance,L["Global success chance"],L["Unchecking this will allow you to set specific success chance for each reward type"])
+	GMC.ck=factory:Checkbox(frame,settings.useOneChance,L["Global success chance"],
+		L["Unchecking this will allow you to set specific success chance for each reward type"])
 	GMC.ck:SetPoint("BOTTOM",0,5)
 	GMC.ck:SetScript("OnClick",function(this)
 		settings.useOneChance=this:GetChecked()
@@ -734,10 +732,12 @@ function module:BuildFlags()
 	GMC.warning=warning
 	addon:AddLabel(L["Mission Control"])
 	addon:AddSlider("GCMINLEVEL",settings.minLevel,535,715,L["Item minimum level"],L['Minimum requested level for equipment rewards'],15)
-	addon:AddSlider("GCMINUPGRADE",settings.minUpgrade,600,675,L["Follower set minimum upgrade"],L['Minimum requested upgrade for followers set (Enhancements are always included)'],15)
+	addon:AddSlider("GCMINUPGRADE",settings.minUpgrade,600,675,L["Follower set minimum upgrade"],
+		L['Minimum requested upgrade for followers set (Enhancements are always included)'],15)
 	addon:AddSlider("MINXPLEVEL",30,30,40,L["Minimum XP missions level"],L["Ignore XP missions under this level"])
 	addon:AddSlider("MINGOLD",50,1,1000,L["Minimum Gold Value"],L["Gold missions wich returns less than this amount are ignored"])
-	addon:AddToggle("GCSKIPEPIC",settings.skipEpic,L["Ignore epic for xp missions."],L["IF you have a Salvage Yard you probably dont want to have this one checked"])
+	addon:AddToggle("GCSKIPEPIC",settings.skipEpic,L["Ignore epic for xp missions."],
+		L["IF you have a Salvage Yard you probably dont want to have this one checked"])
 	addon:AddToggle("GCSKIPRARE",settings.skipRare,L["Ignore rare missions"],L["Rare missions will not be considered"])
 	addon:SetBoolean("AUTOLOGOUT",false)
 end
@@ -808,7 +808,11 @@ function module:BuildMissionList()
 	GMC.startButton:SetPoint('TOPLEFT',10,25)
 	GMC.startButton:SetScript('OnClick', function(this,button) self:OnClick_Start(this,button) end)
 ---@diagnostic disable-next-line: param-type-mismatch
-	GMC.startButton:SetScript('OnEnter', function() GameTooltip:SetOwner(GMC.startButton, 'ANCHOR_TOPRIGHT') GameTooltip:AddLine('Assign your followers to missions.') GameTooltip:Show() end)
+	GMC.startButton:SetScript('OnEnter', function()
+		GameTooltip:SetOwner(GMC.startButton, 'ANCHOR_TOPRIGHT')
+		GameTooltip:AddLine('Assign your followers to missions.')
+		GameTooltip:Show()
+	end)
 	GMC.startButton:SetScript('OnLeave', function() GameTooltip:Hide() end)
 	GMC.runButton = CreateFrame('BUTTON', nil,ml.widget.frame, 'GameMenuButtonTemplate')
 	GMC.runButton:SetText('Send all mission at once')
