@@ -70,7 +70,6 @@ FollowerPage.lua, FollowerRecruiting.lua, BuildingPage.lua   other tabs
 wowhead.lua             reward data scraped from Wowhead in 2017
 localization.lua        all locales
 RelNotes.lua            in-game help text and release notes (edited by hand)
-loader/                 a separate small loader addon; not loaded from this folder
 libs/                   LibDeformat committed; the rest fetched via .pkgmeta
 ```
 
@@ -113,5 +112,3 @@ original addon.
 
 - **wowhead.lua** is scraped third-party data. Planned to be replaced with live
   API data (milestone 3.15.0).
-- **loader/** ships nested inside the addon folder, where the client never loads
-  it. Decide whether to drop it or package it as its own addon (3.13.4).
