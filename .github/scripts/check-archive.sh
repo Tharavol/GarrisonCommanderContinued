@@ -17,7 +17,7 @@ done
 
 # A bare `!` here would be exempt from set -e and silently not fail. MSA-DropDownMenu-1.0 is All Rights Reserved
 # and must never ship (see ATTRIBUTION.md).
-for f in .github/ .pkgmeta ATTRIBUTION.md CHANGELOG.md CONTRIBUTING.md HANDOFF.md README.md loader/ \
+for f in .github/ .luacheckrc .pkgmeta ATTRIBUTION.md CHANGELOG.md CONTRIBUTING.md HANDOFF.md README.md loader/ \
   libs/LibInit/MSA-DropDownMenu-1.0/; do
   if echo "$listing" | grep -q "GarrisonCommander/$f"; then
     echo "GarrisonCommander/$f should not ship in the release archive (see .pkgmeta)" >&2

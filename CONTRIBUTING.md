@@ -15,6 +15,14 @@ On Windows, `core.autocrlf` is `true`, so working-tree files use CRLF. Keep them
 
 The libraries in `.pkgmeta`'s externals are not committed. For a local install, copy `libs/LibInit`, `libs/Ace3` and `libs/LibItemUpgradeInfo-1.0` from a release zip.
 
+## Linting
+
+CI runs [luacheck](https://github.com/lunarmodules/luacheck) and a packaging dry run on every push and pull request. Run `luacheck .` before committing; it should report 0 warnings.
+
+`.luacheckrc` lists the WoW globals the addon reads, checked against the 12.1.7 UI source. When code starts using another WoW global, confirm it exists on the current client, then add it there. An "undefined variable" warning for a Blizzard name usually means the API was removed.
+
+Most files run in the private environment from `ns.Configure()`, so their own "globals" are listed in the `gcenv` std, which doesn't apply to files that don't call it. Upstream's style warnings are ignored for now (#23), and the per-file ignores at the end name the issue that removes each one.
+
 ## Checking in the game
 
 Changes that touch the mission UI get an in-game check before they're committed:

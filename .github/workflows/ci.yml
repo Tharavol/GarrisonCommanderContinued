@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: leafo/gh-actions-lua@v13
+        with:
+          luaVersion: "5.1"
+
+      - uses: leafo/gh-actions-luarocks@v6
+
+      - name: Install luacheck
+        run: luarocks install luacheck
+
+      # Settings and the temporary ignores are in .luacheckrc.
+      - name: Luacheck
+        run: luacheck .
+
+  package:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # When a release commit is pushed together with its tag, the packager
+      # skips the branch push to avoid a duplicate build and leaves no zip.
+      # Detect that here so the later steps skip instead of failing.
+      - name: Check for pending tag
+        id: check_tag
+        run: echo "tag=$(git tag --points-at HEAD)" >> "$GITHUB_OUTPUT"
+
+      # -d builds the real release zip, fetching the pinned libraries, without
+      # publishing it. Packaging problems show up here rather than at tag time.
+      - name: Package (dry run)
+        if: steps.check_tag.outputs.tag == ''
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -d
+
+      - name: Verify archive layout
+        if: steps.check_tag.outputs.tag == ''
+        run: sh .github/scripts/check-archive.sh

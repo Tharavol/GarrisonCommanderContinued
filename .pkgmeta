@@ -30,6 +30,7 @@ manual-changelog:
 
 ignore:
    - .github
+   - .luacheckrc
    - ATTRIBUTION.md
    - CHANGELOG.md
    - CONTRIBUTING.md
