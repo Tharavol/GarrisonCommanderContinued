@@ -1,7 +1,8 @@
 local me, ns = ...
 local LibInit,minor=LibStub("LibInit",true)
 assert(LibInit,me .. ": Missing LibInit, please reinstall")
-local minvers=39
+-- The LibInit pinned in .pkgmeta (#20). Older copies lack its 12.x fixes (#3).
+local minvers=86
 assert(minor>=minvers,me ..': Need at least Libinit version ' .. minvers)
 local _G=_G
 -- GetItemInfo is gone on 12.x (#3).

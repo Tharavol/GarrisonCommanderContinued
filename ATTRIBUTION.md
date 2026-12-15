@@ -25,12 +25,14 @@ Modified versions in this repository are marked by their commit history and by [
 
 These are not covered by this repository's license; each keeps its own.
 
-| Library | Where | License |
-| --- | --- | --- |
-| LibDeformat-3.0 (ckknight) | committed in `libs/` | MIT, stated in its file header |
-| LibInit (Alar), with its embedded Ace3 copies | fetched at packaging time (`.pkgmeta` externals), from the [Tharavol/LibInit](https://github.com/Tharavol/LibInit) fork | No license file upstream |
-| AceBucket-3.0, AceSerializer-3.0 (Ace3) | fetched at packaging time | Ace3's own license |
-| LibItemUpgradeInfo-1.0 | fetched at packaging time, from the [Tharavol/LibItemUpgradeInfo](https://github.com/Tharavol/LibItemUpgradeInfo) fork | No license file upstream |
+| Library | Version | Where | License |
+| --- | --- | --- | --- |
+| LibDeformat-3.0 (ckknight) | minor 1, its only release | committed in `libs/` | MIT, stated in its file header |
+| LibInit (Alar), with its embedded Ace3 copies | minor 86: tag `Release-120107-86-tharavol.2` (upstream `Release-120107-86`) | fetched at packaging time (`.pkgmeta` externals), from the [Tharavol/LibInit](https://github.com/Tharavol/LibInit) fork | No license file upstream |
+| AceBucket-3.0, AceSerializer-3.0 (Ace3) | tag `Release-r1403` | fetched at packaging time | Ace3's own license |
+| LibItemUpgradeInfo-1.0 | minor 37: tag `Release-120005-36-tharavol.1` (upstream `Release-120005-36`) | fetched at packaging time, from the [Tharavol/LibItemUpgradeInfo](https://github.com/Tharavol/LibItemUpgradeInfo) fork | No license file upstream |
+
+Each is the latest release of its upstream as of 2026-12-15. `Init.lua` refuses to load with a LibInit older than the pinned minor.
 
 Only libraries with a clear license are committed here. The rest are fetched by the packager, as upstream did.
 
