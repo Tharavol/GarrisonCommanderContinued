@@ -323,6 +323,7 @@ function module:OnClick_Run(this,button)
 		local co=coroutine.wrap(self.RunMission)
 		GMC.list.widget:SetFormattedTitle(L["Sending..."])
 		GMC.list.widget:SetTitleColor(C.Yellow())
+		-- Raw hook on our own button, not Blizzard's: it drives the coroutine from OnUpdate
 		self:Unhook(GMC.runButton,'OnUpdate')
 		self:RawHookScript(GMC.runButton,'OnUpdate',function(this,ts)
 			elapsed=elapsed+ts
@@ -365,6 +366,7 @@ function module:OnClick_Start(this,button)
 		GMC.list.widget:SetTitle("No mission matches your criteria")
 		GMC.list.widget:SetTitleColor(C.Red())
 	end
+	-- Raw hook on our own button, not Blizzard's: runs CalculateMissions from OnUpdate
 	self:RawHookScript(GMC.startButton,'OnUpdate',"CalculateMissions")
 end
 local chestTexture

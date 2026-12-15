@@ -8,6 +8,12 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 
 - Right-clicking a follower in a mission's party opens its menu again (follower name, "Ignore for this mission", and the followers to consider again); it errored since 11.0 removed `EasyMenu` ([#16](https://github.com/Tharavol/GarrisonCommanderContinued/issues/16)).
 - Mission rewards no longer depend on Blizzard's deprecated specialization functions, which exist only while the `loadDeprecationFallbacks` setting is on ([#27](https://github.com/Tharavol/GarrisonCommanderContinued/issues/27)).
+- The "Sort missions by" option orders the mission list again. Since Blizzard's list became a scroll box (10.0) it re-sorted the missions itself, so every option showed Blizzard's order ([#19](https://github.com/Tharavol/GarrisonCommanderContinued/issues/19)).
+- Right-clicking a mission in the list (to have automatic party filling skip it) and GarrisonCommander's tooltip lines work on every row, including rows the list creates after the addon loads; they were set up only on the rows that existed at load ([#19](https://github.com/Tharavol/GarrisonCommanderContinued/issues/19)).
+
+### Changed
+
+- GarrisonCommander no longer replaces Blizzard's mission list, mission page close button and tab scripts; it runs after them instead. This should leave less taint in Blizzard's garrison UI ([#19](https://github.com/Tharavol/GarrisonCommanderContinued/issues/19)).
 
 ### Removed
 

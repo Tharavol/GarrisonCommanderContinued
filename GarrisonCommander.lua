@@ -308,9 +308,6 @@ local sorters={
 		end,
 
 }
-local function sortfuncProgress(a,b)
-	return a.timeLeftSeconds < b.timeLeftSeconds
-end
 local function sortfuncAvailable(a,b)
 	if sortKeys[a.missionID] ~= sortKeys[b.missionID] then
 		return sortKeys[a.missionID] < sortKeys[b.missionID]
@@ -319,25 +316,28 @@ local function sortfuncAvailable(a,b)
 	end
 end
 local pcall=pcall
-local sort=table.sort
-function addon:SortMissions()
+local function sortElementsAvailable(a,b)
+	return sortfuncAvailable(a.mission,b.mission)
+end
+-- Since the ScrollBox list (10.0), MissionList:Update builds a data provider and sorts it
+-- with GarrisonMissionSorter, which ignored the order Garrison_SortMissions left in
+-- availableMissions. The chosen order is applied to the data provider instead (#19).
+function addon:SortMissions(list)
 --@debug@
 	addon:Print(C("SortMissions","Orange"),Current_Sorter)
 --@end-debug@
-	if GMFMissions.inProgress then
-		pcall(sort,GMFMissions.inProgressMissions,sortfuncProgress)
-	else
-		if Current_Sorter=="Garrison_SortMissions_Original" then return end
-		local f=sorters[Current_Sorter]
-		for _,mission in pairs(GMFMissions.availableMissions) do
-			local rc,result =pcall(f,mission)
-			sortKeys[mission.missionID]=rc and result or 0
+	local f=Current_Sorter and Current_Sorter~="Garrison_SortMissions_Original" and sorters[Current_Sorter]
+	if not f or list.showInProgress then return end
+	local dataProvider=list.ScrollBox:GetDataProvider()
+	if not dataProvider then return end
+	for _,mission in pairs(list.availableMissions) do
+		local rc,result =pcall(f,mission)
+		sortKeys[mission.missionID]=rc and result or 0
 --@debug@
-			if not rc then self:Print("Sort error",mission.name,mission.missionID,result) end
+		if not rc then self:Print("Sort error",mission.name,mission.missionID,result) end
 --@end-debug@
-		end
-		sort(GMFMissions.availableMissions,sortfuncAvailable)
 	end
+	dataProvider:SetSortComparator(sortElementsAvailable)
 end
 function addon.Garrison_SortMissions_Chance(missionsList)
 	addon:RefreshParties()
@@ -394,16 +394,7 @@ function addon:OnInitialized()
 	self:SafeRegisterEvent("GARRISON_MISSION_NPC_CLOSED")
 	self:SafeRegisterEvent("GARRISON_MISSION_STARTED")
 	self:SafeRegisterEvent("QUEST_TURNED_IN")
-	for _,b in GMF.MissionTab.MissionList.ScrollBox:EnumerateFrames() do
-		local scale=0.8
-		local f,h,s=b.Title:GetFont()
-		b.Title:SetFont(f,h*scale,s)
-		local f,h,s=b.Summary:GetFont()
-		b.Summary:SetFont(f,h*scale,s)
-		b:RegisterForClicks("LeftButtonUp","RightButtonUp")
-		addon:SafeSecureHookScript(b,"OnEnter","ScriptGarrisonMissionButton_OnEnter")
-		addon:SafeRawHookScript(b,"OnClick","ScriptGarrisonMissionButton_OnClick")
-	end
+	self:HookMissionList()
 	self:CreatePrivateDb()
 	db=self.db.global
 	db.seen=nil -- Removed in 2.6.9
@@ -1392,7 +1383,7 @@ do
 			releaseEvents()
 		end
 		if button=="RightButton" then
-			return addon:ScriptGarrisonMissionButton_OnClick(this.frame,button)
+			return addon:ToggleMissionBlacklist(this.frame,button)
 		end
 		GMF:OnClickMission(this.frame.info,button)
 		if (PanelTemplates_GetSelectedTab(GMF) ~= 1) then
@@ -1687,7 +1678,6 @@ function addon:AddMissionId(b)
 end
 function addon:ScriptGarrisonMissionFrame_OnHide()
   self:EventGARRISON_MISSION_NPC_CLOSED("GMF_HIDE")
-	self:Unhook(GMFMissions,"UpdateMissions")
 
 end
 ---
@@ -1714,17 +1704,12 @@ function addon:ScriptGarrisonMissionFrame_OnShow(...)
 	if (ns.bigscreen) then
 		self:SafeSecureHook("GarrisonFollowerTooltipTemplate_SetGarrisonFollower")
 	end
-	for i =1,9 do
-		local hook="GarrisonMissionFrameTab" ..i
-		if (_G[hook]) then
-			self:SafeHookScript(hook,"OnClick","HookedClickOnTabs")
-		end
-	end
+	-- Tab clicks reach GMF:SelectTab, hooked below (GarrisonMissionFrame_SelectTab)
 
 
 	-- Mission management
 	self:SafeHookScript(GMF.MissionComplete.NextMissionButton,"OnClick","OnClick_GarrisonMissionFrame_MissionComplete_NextMissionButton",true)
-	self:SafeHookScript(GMFMissions.CompleteDialog,"OnShow","RaiseCompleteDialog")
+	self:SafeSecureHookScript(GMFMissions.CompleteDialog,"OnShow","RaiseCompleteDialog")
 	if (GMFMissions.CompleteDialog:IsVisible()) then
 		self:RaiseCompleteDialog()
 	end
@@ -1734,7 +1719,6 @@ function addon:ScriptGarrisonMissionFrame_OnShow(...)
 	if IsControlKeyDown() then
 		self:ScheduleTimer("RunQuick",0.1,true)
 	end
-	self:RawHook(GMFMissions,"UpdateMissions","OnUpdateMissions",true)
 	GMFMissions:Update()
 	return self:RefreshMissions()
 end
@@ -2320,31 +2304,65 @@ function addon:OnClick_GarrisonMissionFrame_MissionComplete_NextMissionButton(th
 		self:RefreshFollowerStatus()
 	end
 end
+-- The mission list is a ScrollBox that creates its buttons when it needs them, so each
+-- button is set up when acquired rather than once at load (#19). Only post-hooks: a
+-- right click is caught on OnMouseUp, so Blizzard's OnClick is never replaced.
+local hookedMissionButtons=setmetatable({},{__mode="k"})
+function addon:SetupMissionButton(b)
+	if hookedMissionButtons[b] then return end
+	hookedMissionButtons[b]=true
+	local scale=0.8
+	local f,h,s=b.Title:GetFont()
+	b.Title:SetFont(f,h*scale,s)
+	f,h,s=b.Summary:GetFont()
+	b.Summary:SetFont(f,h*scale,s)
+	self:SecureHookScript(b,"OnEnter","ScriptGarrisonMissionButton_OnEnter")
+	self:SecureHookScript(b,"OnClick","ScriptGarrisonMissionButton_OnClick")
+	self:SecureHookScript(b,"OnMouseUp","ScriptGarrisonMissionButton_OnMouseUp")
+end
+function addon:HookMissionList()
+	local scrollBox=GMFMissions.ScrollBox
+	scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnAcquiredFrame,function(_,b)
+		addon:SetupMissionButton(b)
+	end,self)
+	for _,b in scrollBox:EnumerateFrames() do
+		self:SetupMissionButton(b)
+	end
+	self:SecureHook(GMFMissions,"Update","OnMissionListUpdate")
+end
+function addon:OnMissionListUpdate(list)
+	collectgarbage('step',200)
+	self:SortMissions(list)
+end
+function addon:ScriptGarrisonMissionButton_OnMouseUp(tab,button)
+	if button=="RightButton" and tab:IsMouseOver() then
+		self:ToggleMissionBlacklist(tab,button)
+	end
+end
+-- Right click on a mission: leave it out of (or back into) automatic party filling
+function addon:ToggleMissionBlacklist(tab,button)
+	if GMF.MissionTab.MissionList.showInProgress or type(tab.info)~="table" then return end
+	blacklist[tab.info.missionID]=not blacklist[tab.info.missionID]
+	if blacklist[tab.info.missionID] then
+		tab.Title:SetTextColor(0,0,0)
+	else
+		tab.Title:SetTextColor(1,1,1)
+	end
+	GameTooltip:Hide()
+	addon:ScriptGarrisonMissionButton_OnEnter(tab,button)
+end
+-- After Blizzard's OnClick: fill the mission page it opened
 function addon:ScriptGarrisonMissionButton_OnClick(tab,button)
 	--@debug@
 	print(tab,button)
 	--@end-debug@
 	lastTab=1
 	if (GMF.MissionTab.MissionList.showInProgress) then
-		self.hooks[tab].OnClick(tab,button)
 		ns.tabCO.Quantity:SetFormattedText("%d",GetItemCount(missionCompleteOrder))
 		return
 	end
 	if (type(tab.info)~="table") then return end
-	if (button~="RightButton") then
-		self.hooks[tab].OnClick(tab,button)
-		self:FillMissionPage(tab.info)
-	else
-		blacklist[tab.info.missionID]=not blacklist[tab.info.missionID]
-		if blacklist[tab.info.missionID] then
-			tab.Title:SetTextColor(0,0,0)
-		else
-			tab.Title:SetTextColor(1,1,1)
-		end
-		GameTooltip:Hide()
-		addon:ScriptGarrisonMissionButton_OnEnter(tab,button)
-	end
-
+	self:FillMissionPage(tab.info)
 end
 function addon:OnClick_GCMissionButton(frame,button)
 	if (button=="RightButton") then
@@ -2399,11 +2417,9 @@ function deleteGarrisonMissionFrame_SetFollowerPortrait(portraitFrame, followerI
 	end
 end
 
+-- After Blizzard's close button has closed the mission page (GarrisonMission:CloseMission),
+-- go back to the tab the mission was opened from.
 function addon:GarrisonMissionPageOnClose()
-	GMF:ClearParty()
-	GarrisonMissionFrame.MissionTab.MissionPage:Hide();
-	GarrisonMissionFrame.followerCounters = nil;
-	GarrisonMissionFrame.MissionTab.MissionPage.missionInfo = nil;
 	if (lastTab) then
 		if lastTab==1 then
 			addon:OpenMissionsTab()
@@ -2411,8 +2427,6 @@ function addon:GarrisonMissionPageOnClose()
 			addon:OpenFollowersTab()
 		end
 	end
-	-- I hooked this handler, so I dont want it to be called in the middle of cleanup operations
-	GarrisonMissionFrame.MissionTab.MissionList:Show();
 end
 function addon:AddRewards(frame, rewards, numRewards)
 	numRewards=numRewards or #rewards
@@ -3026,26 +3040,6 @@ function addon:AddFollowersToButton(button,mission,missionID,bigscreen,numReward
 		end
 	end
 end
--- Switchs between active and availabla missions depending on tab object
-function addon:HookedGarrisonMissionList_SetTab(tab)
-	--@debug@
-	print("Click su",tab:GetID())
-	--@end-debug@
-	-- I dont actually care wich page we are showing, I know I must redraw missions
-	addon:RefreshFollowerStatus()
-	for i=1,#GMFMissionListButtons do
-		GMFMissionListButtons.lastMissionID=nil
-	end
-	addon:RefreshMenu()
-	if (HD) then addon:ResetSinks() end
-end
-function addon:HookedClickOnTabs(tab)
---@debug@
-	print(tab,tab:GetID())
---@end-debug@
-	lastTab=tab
-	self:RefreshMenu()
-end
 function addon:GarrisonMissionFrame_SelectTab(frame,tab)
 --@debug@
 	print(frame,tab)
@@ -3108,13 +3102,6 @@ function addon:HookedGarrisonMissionButton_SetRewards(frame,rewards,numRewards)
 	end
 end
 
-function addon:HookedGMFMissionsListScroll_update(frame)
-	if frame:GetParent().showInProgress then
-		self:HookedGarrisonMissionList_Update(frame,true)
-	else
-		self:HookedGarrisonMissionList_Update(frame,false)
-	end
-end
 function addon:GarrisonMissionPageFollowerFrame_OnEnter(this)
 	local f=this:GetParent()
 	if f then
@@ -3145,63 +3132,12 @@ function addon:HallSort()
 	},
 	L["Sort missions by:"],L["Original sort restores original sorting method, whatever it was (If you have another addon sorting mission, it should kick in again)"])
 end
-do local lasttime=0
-function addon:HookedGarrisonMissionList_Update(t,...)
-	collectgarbage('step',200)
-	local this=self
-	if not this.showInProgress then
-		addon.hooks.GarrisonMissionList_Update(this,t,...)
-		lasttime=0
-	else
-		local missions=this.inProgressMissions
-		local now=time()
-		local delay=120
-		if t then
-			lasttime=0
-		else
-			if (missions[1]) then
-				delay=missions[1].missionEndTime-now
-			else
-				delay=0
-			end
-		end
-		if (now-lasttime) > ((delay>65) and 30 or 0) then
---@debug@
-			print("Aggiornamento",now,lasttime,delay,now-lasttime)
---@end-debug@
-			addon.hooks.GarrisonMissionList_Update(this,t,...)
-			lasttime=now
-		end
-	end
-end
-end
-function addon:OnUpdateMissions()
-	local UpdateShow=true
---@debug@
-	local start=debugprofilestop()
-	addon:Print(C("OnUpdateMissions","GREEN"),GMFMissions:IsVisible(),GMFRewardSplash:IsVisible())
---@end-debug@
-	self:SecureHook("Garrison_SortMissions","SortMissions")
 
-	self.hooks[GMFMissions].UpdateMissions(GMFMissions)
-	self:Unhook("Garrison_SortMissions")
---@debug@
-	addon:Print(C("OnPostUpdateMissions","RED"),debugprofilestop()-start)
---@end-debug@
-	collectgarbage("collect")
-end
-
---addon:SafeRawHook(GMF.MissionTab.MissionList.listScroll,"update","HookedGMFMissionsListScroll_update")
-addon.hooks=addon.hooks or {}
-addon.hooks.GarrisonMissionList_Update=GMF.MissionTab.MissionList.Update
-GMF.MissionTab.MissionList.Update=addon.HookedGarrisonMissionList_Update
-addon.hooks.GarrisonMissionList_SetTab=GMF.MissionTab.MissionList.SetTab
-GMF.MissionTab.MissionList.SetTab=addon.HookedGarrisonMissionList_SetTab
 addon:SafeSecureHook("GarrisonMissionButton_SetRewards")
 --addon:SafeSecureHook("GarrisonMissionButton_OnEnter","ScriptGarrisonMissionButton_OnEnter")
 --addon:SecureHook("GarrisonMissionButton_OnEnter","ScriptGarrisonMissionButton_OnEnter")
 addon:SafeSecureHook(GMF,"SelectTab","GarrisonMissionFrame_SelectTab")
-addon:SafeRawHookScript(GMF.MissionTab.MissionPage.CloseButton,"OnClick","GarrisonMissionPageOnClose")
+addon:SafeSecureHookScript(GMF.MissionTab.MissionPage.CloseButton,"OnClick","GarrisonMissionPageOnClose")
 ---@diagnostic disable-next-line: inject-field
 _G.GarrisonCommander=addon
 ---@diagnostic disable-next-line: inject-field

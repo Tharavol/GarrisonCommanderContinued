@@ -38,7 +38,7 @@ stds.wow = {
 
         -- Namespaces, enums and mixins
         "BackdropTemplateMixin", "C_AddOns", "C_CurrencyInfo", "C_Garrison", "C_Item",
-        "C_QuestLog", "C_SpecializationInfo", "C_Timer", "Enum", "LibStub", "MenuUtil", "Mixin", "SOUNDKIT",
+        "C_QuestLog", "C_SpecializationInfo", "C_Timer", "Enum", "LibStub", "MenuUtil", "Mixin", "ScrollBoxListMixin", "SOUNDKIT",
 
         -- API
         "BreakUpLargeNumbers", "ClearOverrideBindings", "CreateFrame", "DevTools_Dump",
@@ -117,7 +117,6 @@ files["MissionControl.lua"] = {ignore = {
 }}
 files["GarrisonCommander.lua"] = {ignore = {
     "113/GarrisonFollowerPortrait_Set", -- gone; the file falls back to its own
-    "11./GMFMissionListButtons", -- in a hook 12.1.7 never calls (#19)
     "113/clone", "113/empty", "113/sorters", "113/MISSION_PAGE_FRAME", -- never defined (#23)
 }}
 files["quick.lua"] = {ignore = {

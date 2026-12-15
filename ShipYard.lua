@@ -316,18 +316,17 @@ print("Doing one time initialization for",this:GetName(),...)
 	GSF.FollowerStatusInfo:SetHeight(25)
 	GSF.FollowerStatusInfo:Show()
 	self:ScriptGarrisonShipyardFrame_OnShow()
-	self:SafeHookScript(GSF,"OnShow")
 	ns.tabCO:ClearAllPoints()
 	ns.tabCO:SetParent(GSF)
 	ns.tabCO:SetPoint('TOPRIGHT',GSF,'TOPLEFT',0,0)
 	for i =1,9 do
 		local hook="GarrisonShipyardFrameTab" ..i
 		if (_G[hook]) then
-			self:SafeHookScript(hook,"OnClick","HookedClickOnTabs")
+			self:SafeSecureHookScript(hook,"OnClick","HookedClickOnTabs")
 		end
 	end
 	self:SafeSecureHookScript(GSF,"OnShow")
-	self:SafeHookScript(GSF,"OnHide","EventGARRISON_SHIPYARD_NPC_CLOSED")
+	self:SafeSecureHookScript(GSF,"OnHide","EventGARRISON_SHIPYARD_NPC_CLOSED")
 end
 function module:HookedClickOnTabs()
 	self:CloseMissionControlTab()
