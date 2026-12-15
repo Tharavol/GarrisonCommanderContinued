@@ -82,6 +82,8 @@ ATTRIBUTION.md and #9). The release archive check fails if MSA reappears.
 
 - **Interface number:** `major * 10000 + minor * 100 + patch`. 12.1.7 is `120107`,
   confirmed on the client with `/dump select(4, GetBuildInfo())`.
+  The daily TOC Interface Check workflow (retail only) bumps it on `main` when a
+  new patch ships; pull before editing the TOC. A bump is not a compatibility check.
 - **Telling removed globals from shims:** `issecurevariable("Name")` returns `false`
   when an addon defined the global (so Blizzard's is gone) and `true` when
   Blizzard's still exists. Useful while community shims are installed.

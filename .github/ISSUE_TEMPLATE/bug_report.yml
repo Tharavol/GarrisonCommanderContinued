@@ -1,0 +1,54 @@
+name: Bug report
+description: A Lua error, or GarrisonCommander showing or doing the wrong thing.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What was done, what was expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Lua error
+      description: >
+        The full error text, if there was one. With BugSack and BugGrabber installed, copy the whole entry,
+        including the Locals section. Without them, `/console scriptErrors 1` shows errors in game.
+      render: text
+  - type: dropdown
+    id: where
+    attributes:
+      label: What was open
+      multiple: true
+      options:
+        - Garrison command table (missions)
+        - Shipyard (naval missions)
+        - Followers tab
+        - Mission completion
+        - Minimap or landing page button
+        - Something else (described above)
+    validations:
+      required: true
+  - type: input
+    id: game-version
+    attributes:
+      label: Game version
+      description: Shown at the bottom left of the character select screen, or with `/dump GetBuildInfo()`.
+      placeholder: "12.1.7"
+    validations:
+      required: true
+  - type: input
+    id: addon-version
+    attributes:
+      label: GarrisonCommander Continued version
+      description: Shown in the AddOns list on the character select screen.
+      placeholder: "3.13.3"
+    validations:
+      required: true
+  - type: textarea
+    id: addons
+    attributes:
+      label: Other garrison or UI addons
+      description: Other addons that change the garrison or mission windows, or move frames (for example MasterPlan, BlizzMove, ElvUI).
