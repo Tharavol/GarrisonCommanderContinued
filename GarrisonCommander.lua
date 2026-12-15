@@ -196,6 +196,18 @@ local BIGBUTTON=BIGSIZEW-GCSIZE
 local SMALLBUTTON=BIGSIZEW-GCSIZE
 local GCF
 local GCFMissions
+local empty={} -- read-only default for GetParty
+-- Copies saved settings into a fresh profile, for RefreshConfig.
+local function clone(from,to)
+	for k,v in pairs(from) do
+		if type(v)~="table" then
+			to[k]=v
+		else
+			to[k]=to[k] or {}
+			clone(v,to[k])
+		end
+	end
+end
 local GCFBusyStatus
 local GameTooltip=GameTooltip
 -- Want to know what I call!!
@@ -295,7 +307,7 @@ local sorters={
 			return -addon:GetMissionData(mission.missionID,'globalXp',0)
 		end,
 		Garrison_SortMissions_HourlyXp=function(mission)
-			return sorters.Garrison_SortMissions_Xp(mission) / addon:GetMissionData(mission.missionID,'improvedDurationSeconds',1)
+			return -addon:GetMissionData(mission.missionID,'globalXp',0) / addon:GetMissionData(mission.missionID,'improvedDurationSeconds',1)
 		end,
 		Garrison_SortMissions_Duration=function(mission)
 			return addon:GetMissionData(mission.missionID,'improvedDurationSeconds',0)
@@ -338,30 +350,6 @@ function addon:SortMissions(list)
 --@end-debug@
 	end
 	dataProvider:SetSortComparator(sortElementsAvailable)
-end
-function addon.Garrison_SortMissions_Chance(missionsList)
-	addon:RefreshParties()
-	table.sort(missionsList, sorters.Chance);
-end
-function addon.Garrison_SortMissions_Age(missionsList)
-	--addon:RefreshParties()
-	table.sort(missionsList, sorters.Age);
-end
-function addon.Garrison_SortMissions_Duration(missionsList)
-	addon:RefreshParties()
-	table.sort(missionsList, sorters.Duration);
-end
-function addon.Garrison_SortMissions_Followers(missionsList)
-	addon:RefreshParties()
-	table.sort(missionsList, sorters.Followers);
-end
-function addon.Garrison_SortMissions_Xp(missionsList)
-	addon:RefreshParties()
-	table.sort(missionsList, sorters.Xp);
-end
-function addon.Garrison_SortMissions_Class(missionsList)
-	--addon:RefreshParties()
-	table.sort(missionsList, sorters.Class);
 end
 function addon:ApplyMSORT(value)
 	Current_Sorter=value
@@ -2352,51 +2340,6 @@ function addon:OnClick_GCMissionButton(frame,button)
 		self:HookedGarrisonMissionButton_SetRewards(frame:GetParent(),{},0)
 	else
 		frame.button:Click()
-	end
-end
-
-function deleteGarrisonMissionFrame_SetFollowerPortrait(portraitFrame, followerInfo, forMissionPage)
-	local color = ITEM_QUALITY_COLORS[followerInfo.quality];
-	portraitFrame.PortraitRingQuality:SetVertexColor(color.r, color.g, color.b);
-	portraitFrame.LevelBorder:SetVertexColor(color.r, color.g, color.b);
-	if ( forMissionPage ) then
-		local boosted = false;
-		local followerLevel = followerInfo.level;
-		if ( MISSION_PAGE_FRAME.mentorLevel and MISSION_PAGE_FRAME.mentorLevel > followerLevel ) then
-			followerLevel = MISSION_PAGE_FRAME.mentorLevel;
-			boosted = true;
-		end
-		if ( MISSION_PAGE_FRAME.showItemLevel and followerLevel == GarrisonMissionFrame.followerMaxLevel ) then
-			local followerItemLevel = followerInfo.iLevel;
-			if ( MISSION_PAGE_FRAME.mentorItemLevel and MISSION_PAGE_FRAME.mentorItemLevel > followerItemLevel ) then
-				followerItemLevel = MISSION_PAGE_FRAME.mentorItemLevel;
-				boosted = true;
-			end
-			portraitFrame.Level:SetFormattedText(GARRISON_FOLLOWER_ITEM_LEVEL, followerItemLevel);
-			portraitFrame.LevelBorder:SetAtlas("GarrMission_PortraitRing_iLvlBorder");
-			portraitFrame.LevelBorder:SetWidth(70);
-		else
-			portraitFrame.Level:SetText(followerLevel);
-			portraitFrame.LevelBorder:SetAtlas("GarrMission_PortraitRing_LevelBorder");
-			portraitFrame.LevelBorder:SetWidth(58);
-		end
-		local followerBias = C_Garrison.GetFollowerBiasForMission(MISSION_PAGE_FRAME.missionInfo.missionID, followerInfo.followerID);
-		if ( followerBias == -1 ) then
-			portraitFrame.Level:SetTextColor(1, 0.1, 0.1);
-		elseif ( followerBias < 0 ) then
-			portraitFrame.Level:SetTextColor(1, 0.5, 0.25);
-		elseif ( boosted ) then
-			portraitFrame.Level:SetTextColor(0.1, 1, 0.1);
-		else
-			portraitFrame.Level:SetTextColor(1, 1, 1);
-		end
-		portraitFrame.Caution:SetShown(followerBias < 0);
-
-	else
-		portraitFrame.Level:SetText(followerInfo.level);
-	end
-	if ( followerInfo.displayID ) then
-		GarrisonFollowerPortrait_Set(portraitFrame.Portrait, followerInfo.portraitIconID);
 	end
 end
 

@@ -107,7 +107,9 @@ function party:Dump()
 end
 
 function party:AddFollower(followerID)
-	if (followerID:sub(1,2) ~= '0x') then ns.xtrace(followerID .. "is not an id") end
+--@debug@
+	if (followerID:sub(1,2) ~= '0x') then addon:Print(followerID,"is not an id") end
+--@end-debug@
 	if (self:FreeSlots()>0) then
 		local rc,code=pcall (G.AddFollowerToMission,ID,followerID)
 		if (not rc and code==false) then
@@ -126,7 +128,7 @@ function party:RemoveFollower(followerID)
 			tremove(members,i)
 			local rc,code=pcall(G.RemoveFollowerFromMission,ID,followerID)
 --@debug@
-			if (not rc) then trace("Unable to remove", G.GetFollowerName(members[i]),"from",ID,code) end
+			if (not rc) then addon:Print("Unable to remove", G.GetFollowerName(followerID),"from",ID,code) end
 --@end-debug@
 		return true end
 	end

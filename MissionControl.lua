@@ -615,16 +615,6 @@ function module:ShowList()
 	self:Print("Rewards list for profile",addon.db:GetCurrentProfile())
 	DevTools_Dump(settings.rewardList)
 end
-local function clone(from,to)
-	for k,v in pairs(from) do
-		if type(v)~="table" then
-			to[k]=v
-		else
-			to[k]=to[k] or {}
-			clone(v,to[k])
-		end
-	end
-end
 function module:RefreshConfig(event)
 	settings=addon.db.profile.missionControl
 	local oldsettings=addon.privatedb.profile.missionControl
@@ -638,32 +628,6 @@ function module:RefreshConfig(event)
 	blacklist=addon.db.profile.blacklist
 	classlist=settings.rewardList
 	addon:RefreshConfig(event,settings,oldsettings,classlist,class2order,LE_FOLLOWER_TYPE_GARRISON_6_0)
-	if event ~="Init" then -- Initialization routine, we cant design yet
-		drawItemButtons()
-	end
-end
-function module:Removed()
-	if #settings.rewardList==0 and oldsettings and #oldsettings.rewardList>0 then
-		clone(oldsettings,settings)
-	end
-	--self:ShowList()
-	blacklist=settings.blacklist
-	classlist=settings.rewardList
-	wipe(class2order)
-	for index,key in ipairs(classlist) do
-		class2order[key]=index
-	end
-	if #classlist < #addon:GetRewardClasses() then
-		for _,v in ipairs(addon:GetRewardClasses()) do
-			if not class2order[v.key] then
-				tinsert(classlist,v.key)
-			end
-		end
-		wipe(class2order)
-		for index,key in ipairs(classlist) do
-			class2order[key]=index
-		end
-	end
 	if event ~="Init" then -- Initialization routine, we cant design yet
 		drawItemButtons()
 	end

@@ -102,7 +102,6 @@ stds.gcenv = {
         "EnsureBackdrop", "GMF", "GMFMissions", "GSF", "GSFMissions", "holdEvents",
         "releaseEvents", "allRewards", "blacklist",
         "GetItemInfo", "GetItemCount",
-        "deleteGarrisonMissionFrame_SetFollowerPortrait",
     },
 }
 
@@ -112,15 +111,9 @@ for _, f in ipairs({"Init.lua", "minimap.lua", "RelNotes.lua", "localization.lua
 end
 
 -- Known problems, each tracked. Remove an entry when its issue is fixed.
-files["MissionControl.lua"] = {ignore = {
-    "113/event", "113/oldsettings", -- never defined (#23)
-}}
 files["GarrisonCommander.lua"] = {ignore = {
     "113/GarrisonFollowerPortrait_Set", -- gone; the file falls back to its own
-    "113/clone", "113/empty", "113/sorters", "113/MISSION_PAGE_FRAME", -- never defined (#23)
 }}
 files["quick.lua"] = {ignore = {
     "113/StopSpellCasting", "113/StopSpellCastingCleanup", -- gone; the code checks first
 }}
-files["PartyCache.lua"] = {ignore = {"113/trace"}} -- never defined (#23)
-files["Widgets.lua"] = {ignore = {"113/self"}} -- outside a method (#23)

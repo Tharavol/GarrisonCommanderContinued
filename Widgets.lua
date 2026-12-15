@@ -326,8 +326,7 @@ local function GMCLayer()
 		--Container Support
 		local content = CreateFrame("Frame",nil,frame)
 		widget.content = content
----@diagnostic disable-next-line: undefined-global
-		content.obj = self
+		content.obj = widget
 		content:SetPoint("TOPLEFT",title,"BOTTOMLEFT",6,0)
 		content:SetPoint("TOPRIGHT",title,"BOTTOMRIGHT",-6,0)
 		content:SetPoint("BOTTOM",0,6)
