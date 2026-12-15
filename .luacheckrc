@@ -117,13 +117,12 @@ files["MissionControl.lua"] = {ignore = {
 }}
 files["GarrisonCommander.lua"] = {ignore = {
     "113/GarrisonFollowerPortrait_Set", -- gone; the file falls back to its own
-    "113/GetSpecialization", "113/GetSpecializationInfo", -- deprecated (#18)
-    "11./GMFMissionListButtons", -- in a hook 12.1.7 never calls (#18)
+    "11./GMFMissionListButtons", -- in a hook 12.1.7 never calls (#19)
     "113/clone", "113/empty", "113/sorters", "113/MISSION_PAGE_FRAME", -- never defined (#23)
 }}
 files["quick.lua"] = {ignore = {
     "113/StopSpellCasting", "113/StopSpellCastingCleanup", -- gone; the code checks first
 }}
-files["MissionCache.lua"] = {ignore = {"113/GetSpecialization", "113/GetSpecializationInfo"}} -- #18
+files["MissionCache.lua"] = {ignore = {"113/GetSpecialization", "113/GetSpecializationInfo"}} -- deprecated (#27)
 files["PartyCache.lua"] = {ignore = {"113/trace"}} -- never defined (#23)
 files["Widgets.lua"] = {ignore = {"113/self"}} -- outside a method (#23)

@@ -103,13 +103,16 @@ ATTRIBUTION.md and #9). The release archive check fails if MSA reappears.
 - When a Blizzard frame's behavior can't be settled with `/run` probes, read the
   real `Blizzard_GarrisonUI` source (`Gethe/wow-ui-source`, on the tag matching
   the client) instead of guessing.
+- The #18 audit (an issue comment) lists every Blizzard hook target and frame
+  field the addon uses, checked against 12.1.7. Recheck it when a patch changes
+  `Blizzard_GarrisonUI`.
 
 ## Dev loop
 
 No automated tests. CI (`.github/workflows/ci.yml`) runs luacheck and a packaging
 dry run with the archive check; run `luacheck .` locally (see CONTRIBUTING.md).
 The per-file ignores in `.luacheckrc` are a list of known problems: removed APIs
-(#18) and names that are never defined (#23).
+(#19, #27) and names that are never defined (#23).
 
 In game: the addon lives under `Interface\AddOns\GarrisonCommander\`. Do not write
 to the WoW directory without being asked. Use `/console scriptErrors 1` (or
