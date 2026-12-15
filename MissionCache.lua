@@ -31,7 +31,8 @@ local module=addon:NewSubClass('MissionCache') --#module
 function addon:GetContainedItems(itemID,spec)
 	spec=spec or GetSpecializationInfo(GetSpecialization())
 	itemID=tostring(itemID)
-	local rc,data=false,allRewards[itemID]
+	local rc
+	local data=allRewards[itemID]
 	if type(data)=="string" then
 		rc,data=self:Deserialize(data) -- Deserialize wants a string
 		if rc then
@@ -81,7 +82,8 @@ function module:OnInitialized()
 		appraisers.AH=GetAuctionBuyout
 	end
 	local function GetMarketValue(_,itemId)
-		local rc,price,source=true,0,"Unk"
+		local rc
+		local price,source=0,"Unk"
 		local itemlink=select(2,GetItemInfo(itemId))
 		if itemlink then
 			if not I:IsBop(itemlink) then
@@ -117,15 +119,15 @@ function module:GetMission(id,noretry)
 	local mission
 	if index[id] then
 		---@type string,string|number?
-		local type,ix=strsplit("@",index[id])
+		local kind,ix=strsplit("@",index[id])
 		ix=tonumber(ix)
-		if type=="a" then
+		if kind=="a" then
 			mission=GMFMissions.availableMissions[ix]
 			if mission and mission.missionID==id then return mission end
-		elseif type=="p" then
+		elseif kind=="p" then
 			mission=GMFMissions.inProgressMissions[ix]
 			if mission and mission.missionID==id then return mission end
-		elseif type=="s" then
+		elseif kind=="s" then
 			mission=GSFMissions.missions[ix]
 			if mission and mission.missionID==id then return mission end
 		end
@@ -144,9 +146,9 @@ function module:AddExtraData(mission)
 	if not rewards then
 		rewards=G.GetMissionRewardInfo(mission.missionID)
 	end
-	local classes=classes[mission.followerTypeID]
-	for i=1,#classes do
-		mission[classes[i].key]=0
+	local typeClasses=classes[mission.followerTypeID]
+	for i=1,#typeClasses do
+		mission[typeClasses[i].key]=0
 	end
 	local spec=GetSpecializationInfo(GetSpecialization())
 	mission.numrewards=0
@@ -157,7 +159,7 @@ function module:AddExtraData(mission)
 	for k,v in pairs(rewards) do
 		if k==615 and v.followerXP then mission.xpBonus=mission.xpBonus+v.followerXP end
 		mission.numrewards=mission.numrewards+1
-		for _,c in ipairs(classes) do
+		for _,c in ipairs(typeClasses) do
 			local value=c.func(c,k,v)
 			if value then
 				if not mission.class  then
@@ -241,7 +243,6 @@ function module:OnAllGarrisonMissions(func,inProgress)
 		for i=1,#list do
 			tinsert(tmp,list[i].missionID)
 		end
-		list=nil --we no longer need this reference
 		for i=1,#tmp do
 			func(tmp[i])
 		end

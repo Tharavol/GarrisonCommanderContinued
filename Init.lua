@@ -287,10 +287,10 @@ for k,v in pairs(ns) do
 end
 setmetatable(ENV,
 {__index=_G,
-__newindex=function(t,k,v)
+__newindex=function(env,k,v)
 	assert(type(_G[k]) == 'nil',"Attempting to override global " ..k)
 ---@diagnostic disable-next-line: redundant-return-value
-	return rawset(t,k,v)
+	return rawset(env,k,v)
 end
 }
 )

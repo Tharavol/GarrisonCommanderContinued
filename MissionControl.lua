@@ -42,7 +42,7 @@ local del=addon:Wrap("DelTable")
 local LE_FOLLOWER_TYPE_GARRISON_6_0=Enum.GarrisonFollowerType.FollowerType_6_0_GarrisonFollower
 
 local module=addon:NewSubClass("MissionControl") --#module
-function module:AcceptMission(missionID,class,value,name,choosenby)
+function module:AcceptMission(missionID,class,value,name,list)
 	value=tonumber(value)
 	if not value then
 		value=tonumber(self:GetMissionData(missionID,class)) or 0
@@ -70,7 +70,7 @@ function module:AcceptMission(missionID,class,value,name,choosenby)
 			return false
 		end
 	end
-	tinsert(choosenby,format("%05d@%010d@%d@%s@%s",class2order[class],99999999-value,missionID,class,name))
+	tinsert(list,format("%05d@%010d@%d@%s@%s",class2order[class],99999999-value,missionID,class,name))
 	return true
 end
 ---
@@ -208,7 +208,7 @@ do
 				GMC.list.widget:SetFormattedTitle(L["Processing mission %d of %d"], currentMission, #aMissions)
 				local class=self:GetMissionData(missionID,"class")
 				--print(C("Processing ","Red"),missionID,addon:GetMissionData(missionID,"name"))
-				local minimumChance=0
+				local minimumChance
 				if (settings.useOneChance) then
 					minimumChance=tonumber(settings.minimumChance) or 100
 				else
@@ -661,7 +661,7 @@ function module:BuildChance()
 	GMC.cs = factory:Slider(frame,0,100,settings.minimumChance,L['Minumum needed chance'],L["Mission with lower success chance will be ignored"]) -- Slider
 	GMC.cs:SetPoint('CENTER', 0, -25)
 	GMC.cs:SetScript('OnValueChanged', function(_, value)
-		local value = math.floor(value)
+		value = math.floor(value)
 		GMC.ct:SetText(value..'%')
 		settings.minimumChance = value
 		module:Refresh()
@@ -685,7 +685,7 @@ function module:BuildChance()
 end
 local function timeslidechange(this,value)
 	local GMC=GMF.MissionControlTab
-	local value = math.floor(value)
+	value = math.floor(value)
 	if (this.max) then
 		settings.maxDuration = max(value,settings.minDuration)
 		if (value~=settings.maxDuration) then this:SetValue(settings.maxDuration) end

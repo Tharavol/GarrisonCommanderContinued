@@ -73,7 +73,7 @@ end
 function module:MissionsCleanup()
 	local f=panel
 	local fmissions=missionsFrame
-	local module=followerType==LE_FOLLOWER_TYPE_GARRISON_6_0 and addon or addon:GetModule(LE_FOLLOWER_TYPE_SHIPYARD_6_2 and "ShipYard" or "OrderHall")
+	local tabModule=followerType==LE_FOLLOWER_TYPE_GARRISON_6_0 and addon or addon:GetModule(LE_FOLLOWER_TYPE_SHIPYARD_6_2 and "ShipYard" or "OrderHall")
 	self:Events(false)
 	stopTimer()
 	f.MissionTab.MissionList.CompleteDialog:Hide()
@@ -83,7 +83,7 @@ function module:MissionsCleanup()
 	f.MissionTab:Show()
 	-- Re-enable "view" button
 	fmissions.CompleteDialog.BorderFrame.ViewButton:SetEnabled(true)
-	module:OpenLastTab()
+	tabModule:OpenLastTab()
 	f:UpdateMissions()
 	f:CheckCompleteMissions()
 end
@@ -120,9 +120,9 @@ function module:MissionComplete(this,button,skiprescheck)
 	missions=G.GetCompleteMissions(followerType)
 	shipyard=addon:GetModule("ShipYard")
 	shipsnumber=shipyard:GetTotFollowers()
-	local module=self:GetMissionModule(followerType)
-	missionsFrame=module:GetMissions()
-	panel=module:GetMain()
+	local missionModule=self:GetMissionModule(followerType)
+	missionsFrame=missionModule:GetMissions()
+	panel=missionModule:GetMain()
 	if (missions and #missions > 0) then
 		this:SetEnabled(false)
 		missionsFrame.CompleteDialog.BorderFrame.ViewButton:SetEnabled(false) -- Disabling standard Blizzard Completion
@@ -166,7 +166,7 @@ function module:MissionComplete(this,button,skiprescheck)
 			self:Popup(message.."\n" ..format(L["If you %s, you will lose them\nClick on %s to abort"],ACCEPT,CANCEL),0,
 				function()
 					StaticPopup_Hide("LIBINIT_POPUP")
-					module:MissionComplete(this,button,true)
+					missionModule:MissionComplete(this,button,true)
 				end,
 				function()
 					StaticPopup_Hide("LIBINIT_POPUP")
@@ -191,11 +191,11 @@ function module:GetMission(missionID)
 	if not report then
 		return
 	end
-	local missions=report:GetUserData('missions')
-	if missions then
-		for i=1,#missions do
-			if missions[i].missionID==missionID then
-				return missions[i]
+	local reported=report:GetUserData('missions')
+	if reported then
+		for i=1,#reported do
+			if reported[i].missionID==missionID then
+				return reported[i]
 			end
 		end
 	end
@@ -230,8 +230,6 @@ function module:MissionAutoComplete(event,ID,arg1,arg2,arg3,_,...)
 		end
 		return
 	-- GARRISON_FOLLOWER_REMOVED
-	elseif (event=="GARRISON_FOLLOWER_REMOVED") then
-		-- gestire la distruzione di un follower... senza il follower
 	-- GARRISON_MISSION_COMPLETE_RESPONSE: missionID, requestCompleted, succeeded
 	elseif (event=="GARRISON_MISSION_COMPLETE_RESPONSE") then
 		if (not arg1) then
@@ -280,8 +278,8 @@ function module:MissionAutoComplete(event,ID,arg1,arg2,arg3,_,...)
 				self:GetMissionResults(step==3,currentMission)
 				addon:RefreshFollowerStatus()
 				shipyard:RefreshFollowerStatus()
-				local current=report:GetUserData('current')
-				report:SetUserData('current',current+1)
+				local index=report:GetUserData('current')
+				report:SetUserData('current',index+1)
 				startTimer()
 				return
 			end
@@ -368,8 +366,8 @@ function module:MissionsPrintResults()
 		report:AddRow(L["No follower gained xp"])
 	end
 	if followerType==LE_FOLLOWER_TYPE_SHIPYARD_6_2 then
-		local shipyard=addon:GetModule("ShipYard")
-		local newshipsnumber=shipyard:GetTotFollowers()
+		local yard=addon:GetModule("ShipYard")
+		local newshipsnumber=yard:GetTotFollowers()
 		if shipsnumber ~= newshipsnumber then
 			report:AddRow(C(format(L["You lost %d ships"],shipsnumber - newshipsnumber),"red"))
 			for k,v in pairs(rewards.followerBase) do

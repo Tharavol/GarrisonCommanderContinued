@@ -119,7 +119,7 @@ end
 ---
 --Invoked on every mission display, only for available missions
 --
-local i=0
+local addenda=0
 --@debug@
 local function colors(c1,c2)
 	return C[c1].r,C[c1].g,C[c1].b,C[c2].r,C[c2].g,C[c2].b
@@ -128,7 +128,7 @@ local function dump(tip,data,indent)
 	indent=indent or ''
 	---@type string,number|string|boolean|table
 	for k,v in kpairs(data) do
-		local color="Silver"
+		local color
 		if type(v)=="number" then color="Cyan"
 		elseif type(v)=="string" then 
 			color="Yellow" 
@@ -164,12 +164,12 @@ function module:HookedGarrisonShipyardMap_SetupBonus(_,frame,mission)
 	local addendum=frame.GcAddendum
 	if not addendum then
 		if mission.inProgress then return end
-		i=i+1
+		addenda=addenda+1
 		addendum=CreateFrame("Frame",nil,frame,"BackdropTemplate")
 		addendum:SetPoint("TOP",frame,"BOTTOM",0,10)
 --@debug@
 		addendum:EnableMouse(true)
-		addendum:SetScript("OnEnter",function(frame) module:TTDump(frame,mission) end)
+		addendum:SetScript("OnEnter",function(this) module:TTDump(this,mission) end)
 		addendum:SetScript("OnLeave",function() GameTooltip:Hide() end)
 --@end-debug@
 		AddBackdrop(addendum)
@@ -276,7 +276,7 @@ print("Doing one time initialization for",this:GetName(),...)
 	--addon:AddToggle("SHIPMOVEPANEL",true,L["Unlock Panel"],L["Makes shipyard panel movable"])
 	--addon:AddToggle("BIGSCREEN",true,L["Use big screen"],L["Disabling this will give you the interface from 1.1.8, given or taken. Need to reload interface"])
 	addon:AddToggle("SHIPPIN",true,L["Show Garrison Commander menu"],L["Disable if you dont want the full Garrison Commander Header."])
- 	addon:AddToggle("SHIPENHA",true,L["Show Enhancement buttons"],L["Disable if you dont want the equipment buttons in ship view."])
+	addon:AddToggle("SHIPENHA",true,L["Show Enhancement buttons"],L["Disable if you dont want the equipment buttons in ship view."])
 	local tabHP=CreateFrame("Button",nil,GSF,"SpellBookSkillLineTabTemplate")
 	GSF.tabHP=tabHP
 	tabHP.tooltip=L["Open Garrison Commander Help"]
@@ -284,7 +284,7 @@ print("Doing one time initialization for",this:GetName(),...)
 	tabHP:SetPushedTexture("Interface\\ICONS\\INV_Misc_QuestionMark.blp")
 	tabHP:Show()
 	tabHP:SetPoint('TOPLEFT',GCS,'TOPRIGHT',0,-10)
-	tabHP:SetScript("OnClick",function(this,button) addon:ShowHelpWindow(this,button) end)
+	tabHP:SetScript("OnClick",function(tab,button) addon:ShowHelpWindow(tab,button) end)
 	local tabMC=CreateFrame("CheckButton",nil,GSF,"SpellBookSkillLineTabTemplate")
 	GSF.tabMC=tabMC
 	tabMC.tooltip=L["Open Garrison Commander Mission Control"]
@@ -442,9 +442,9 @@ print("Removing menu")
 end
 
 function module:FollowerOnShow()
-  if addon:GetBoolean("SHIPENHA") then
-  	self:ShowEnhancements()
-  end
+	if addon:GetBoolean("SHIPENHA") then
+		self:ShowEnhancements()
+	end
 end
 local upgrades
 function addon:ApplySHIPENHA(value)

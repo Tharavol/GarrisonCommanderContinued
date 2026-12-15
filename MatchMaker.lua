@@ -175,7 +175,6 @@ local function AddMoreFollowers(self,mission,scores,justdo,max)
 				end
 --@end-debug@
 			end
-			candidate=nil
 		end
 	end
 end
@@ -344,7 +343,6 @@ function addon:SetTest(num)
 end
 function addon:TestMission(missionID,includeBusy)
 	local mission=type(missionID)=="table" and missionID or self:GetMissionData(missionID)
-	missionID=mission.missionID
 	dbg=true
 ---@diagnostic disable-next-line: undefined-global, undefined-global
 	local party=new()

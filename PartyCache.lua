@@ -208,29 +208,29 @@ end
 
 function addon:GetParty(missionID,key,default)
 	if not missionID then return parties end
-	local party=parties[missionID]
-	party.missionID=missionID
-	if not party then
+	local p=parties[missionID]
+	p.missionID=missionID
+	if not p then
 --@debug@
 		print(GetTime(),missionID,G.GetMissionName(missionID),"Empty")
 --@end-debug@
 	end
-	if not party then return default end
-	if #party.members==0 and self:GetMissionData(missionID,'inProgress') then
-		party.perc=G.GetMissionSuccessChance(missionID)
-		party.full=true
+	if not p then return default end
+	if #p.members==0 and self:GetMissionData(missionID,'inProgress') then
+		p.perc=G.GetMissionSuccessChance(missionID)
+		p.full=true
 		local followers=self:GetMissionData(missionID,'followers')
 		if followers then
 			for i=1,#followers do
-				party.members[i]=followers[i]
+				p.members[i]=followers[i]
 			end
 		end
 	end
 	if key then
-		if type(default)=="number" and type(party[key])~="number" then return default end
-		return party[key] or default
+		if type(default)=="number" and type(p[key])~="number" then return default end
+		return p[key] or default
 	else
-		return party
+		return p
 	end
 
 end

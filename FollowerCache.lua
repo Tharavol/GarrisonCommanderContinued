@@ -52,8 +52,8 @@ print(event,...)
 	end
 
 end
-function cache:new(type)
-	local rc=setmetatable({type=type,names={},sorted={},threats={},traits={},cache={}},{__index=self})
+function cache:new(followerType)
+	local rc=setmetatable({type=followerType,names={},sorted={},threats={},traits={},cache={}},{__index=self})
 	setmetatable(rc.cache,{__index=function() return EMPTY end})
 	return rc
 end
@@ -110,9 +110,9 @@ function cache:AddAbilities(follower)
 			end
 			if (not ability.isTrait) then
 				for id,_ in pairs(ability.counters) do
-					local t=self.threats[id]
-					if t then
-						for i=1,#t do if t[i]==followerID then tremove(t,i) break end end
+					local th=self.threats[id]
+					if th then
+						for i=1,#th do if th[i]==followerID then tremove(th,i) break end end
 					end
 				end
 			end

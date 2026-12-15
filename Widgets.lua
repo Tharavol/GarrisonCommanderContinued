@@ -6,14 +6,14 @@ local format=format
 local LE_FOLLOWER_TYPE_SHIPYARD_6_2=Enum.GarrisonFollowerType.FollowerType_6_0_Boat
 
 local module=addon:NewSubModule("Widgets") --#module
-local function Constructor()
+local function AtlasLabelConstructor()
 	local widget= AceGUI:Create("Label")
 	widget.SetAtlas=function (atlasname)
 		widget.image:SetAtlas(atlasname)
 	end
 	widget.OnRelease=function() widget.image:SetAtlas(nil) end
 end
-AceGUI:RegisterWidgetType("AtlasLabel", Constructor, 1)
+AceGUI:RegisterWidgetType("AtlasLabel", AtlasLabelConstructor, 1)
 --- Quick backdrop
 --
 local backdrop = {
