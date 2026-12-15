@@ -1,4 +1,5 @@
 ## Interface: 120107
+## AllowLoadGameType: mainline
 ## Title: GarrisonCommander Continued Loader
 ## IconTexture: 134414
 ## Notes: Loads GarrisonCommander Continued when a Draenor garrison mission table or shipyard opens, and adds the minimap button shortcuts
