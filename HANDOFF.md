@@ -25,18 +25,17 @@ the packager builds a `GarrisonCommander` folder from it (`package-as`).
 
 ## Current status
 
-Repository set up on 2026-12-14 from upstream 3.13.2. The 12.1.7 fixes are in
-progress under milestone 3.13.3; `CHANGELOG.md` lists what has landed. The
+Repository set up on 2026-12-14 from upstream 3.13.2. **3.13.3**, the first
+release for 12.1.7, shipped on 2026-12-14; `CHANGELOG.md` lists its changes and
+known gaps. Next is milestone 3.13.4. The
 community API shims are gone: removed item functions (`GetItemInfo`,
 `GetItemCount`) are aliased to `C_Item` in the addon's own environment
 (`ns.Configure()`, `Init.lua`), never in `_G`. A file that doesn't call
 `ns.Configure()` needs its own `local` alias.
 
-First in-game pass on 12.1.7 (2026-12-14, command table only; see #1): the
-command table errors in `CreateHeader` because the packaged LibInit 84
-`localization.lua` doesn't parse (#25), and BlizzMove reports the mission table as
-broken because it is anchored to GarrisonCommander's header (#26). The shipyard
-hasn't been checked.
+In-game passes on 12.1.7 are logged in #1. The last one, on the build that became
+3.13.3, found no errors at the command table or the shipyard. The mission table
+can't be moved (upstream behavior); #26 plans that for 3.14.0.
 
 The work is planned as milestones on GitHub, in order:
 

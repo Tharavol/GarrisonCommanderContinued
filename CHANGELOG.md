@@ -4,6 +4,10 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 
 ## [Unreleased]
 
+## [3.13.3] - 2026-12-14
+
+First release of GarrisonCommander Continued, for patch 12.1.7.
+
 ### Changed
 
 - Continued as GarrisonCommander Continued: the AddOns list shows the new title, and the TOC points to this repository. The folder, `/gac` command and saved settings are unchanged.
@@ -18,6 +22,11 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 
 - Opening the command table no longer errors in `CreateHeader` when LibInit's localization fails to load, which stopped the rest of setup ([#25](https://github.com/Tharavol/GarrisonCommanderContinued/issues/25)).
 - The shipyard map no longer errors when a mission's reward is an item without its own icon; it uses `C_Item.GetItemIconByID` in place of the removed `GetItemIcon` ([#4](https://github.com/Tharavol/GarrisonCommanderContinued/issues/4)).
+
+### Known gaps
+
+- The mission table can't be moved, by the addon or by BlizzMove. Upstream disabled this too; making it movable is planned for 3.14.0 ([#26](https://github.com/Tharavol/GarrisonCommanderContinued/issues/26)).
+- The `loader/` folder ships nested inside the addon folder, where the client never loads it, as in upstream 3.13.2.
 
 ## Upstream releases
 
