@@ -28,6 +28,7 @@ local backdrop = {
 	insets={bottom=7,left=7,right=7,top=7}
 }
 local function addBackdrop(f,color)
+	ns.EnsureBackdrop(f)
 	f:SetBackdrop(backdrop)
 	f:SetBackdropBorderColor(C[color or 'Yellow']())
 end

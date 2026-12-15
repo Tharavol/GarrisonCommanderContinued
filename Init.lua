@@ -98,6 +98,16 @@ local backdrop = {
 		edgeSize=16,
 		insets={bottom=3,left=3,right=3,top=3}
 }
+---@function [parent=#ns] EnsureBackdrop
+-- SetBackdrop exists only on frames that inherit BackdropTemplate (since 9.0, #5).
+-- For other frames, do what the template does: mix in BackdropTemplateMixin and
+-- keep the edges in step with the frame's size.
+function ns.EnsureBackdrop(frame)
+	if not frame.SetBackdrop then
+		Mixin(frame,BackdropTemplateMixin)
+		frame:HookScript("OnSizeChanged",frame.OnBackdropSizeChanged)
+	end
+end
 ---@function [parent=#ns] AddBackdrop
 --@param object frame Frame to add backdrop to
 --@param int r,g,b optional color
@@ -105,6 +115,7 @@ function ns.AddBackdrop(frame,r,g,b)
 	r=r or 1
 	g=g or 0
 	b=b or 0
+	ns.EnsureBackdrop(frame)
 	frame:SetBackdrop(backdrop)
 	frame:SetBackdropColor(1,1,1,0)
 	frame:SetBackdropBorderColor(r,g,b,1)
