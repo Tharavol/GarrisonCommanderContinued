@@ -34,7 +34,7 @@ Open the command table in your garrison. GarrisonCommander loads when the table 
 | Command | Effect |
 | --- | --- |
 | `/gac gui` | Open the options |
-| `/gac silent` | Stop GarrisonCommander's chat messages |
+| `/gac silent` | Turn GarrisonCommander's chat messages off, or back on |
 
 ## Reporting issues
 

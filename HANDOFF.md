@@ -27,27 +27,28 @@ the packager builds a `GarrisonCommander` folder from it (`package-as`).
 
 Repository set up on 2026-12-14 from upstream 3.13.2. **3.13.3**, the first
 release for 12.1.7, shipped on 2026-12-14; `CHANGELOG.md` lists its changes and
-known gaps. **3.13.4** (tooling and cleanup) followed the same day. Next is
-milestone 3.14.0. The
+known gaps. **3.13.4** (tooling and cleanup) followed the same day. The
 community API shims are gone: removed item functions (`GetItemInfo`,
 `GetItemCount`) are aliased to `C_Item` in the addon's own environment
 (`ns.Configure()`, `Init.lua`), never in `_G`. A file that doesn't call
 `ns.Configure()` needs its own `local` alias.
 
 In-game passes on 12.1.7 are logged in #1. The last one, on the build that became
-3.13.3, found no errors at the command table or the shipyard. Milestone 3.14.0's
-issues passed an in-game check on 2026-12-15 and are closed; 3.14.0 is not
-released yet.
-
-A second in-game pass on 2026-12-15 (build 17533b5) checked #20, #21, #23, #28
-and #29, and they are closed. It found three bugs, fixed before closing: the
+3.13.3, found no errors at the command table or the shipyard. Two passes on
+2026-12-15 checked the work of milestones 3.14.0 and 3.15.0 and #23, #28 and #29;
+those issues are closed. The second pass (build 17533b5) found three bugs, fixed before closing: the
 auction string Blizzard removes from addons' reach, and the price function being
 called on the wrong object and created too late. Since #29, GarrisonCommander
 loads while the mission table is already shown, so setup code can't assume a
 module's `OnInitialized` has run before the list asks for data. Not yet checked
 in the game: see `[Unreleased]`'s known gaps in CHANGELOG.md.
 
-The work is planned as milestones on GitHub, in order:
+Milestones 3.14.0, 3.15.0 and 3.15.1 ship together as one release, **3.15.1**:
+their work landed on `main` together, so separate tags would not differ. What is
+left is #22 (documentation review) and #24 (in-game release check), then the
+release, which closes all three milestones.
+
+The work was planned as milestones on GitHub, in order:
 
 | Milestone | Scope |
 | --- | --- |
@@ -124,6 +125,10 @@ ATTRIBUTION.md and #9). The release archive check fails if MSA reappears.
   `UpdateTooltip`, and blocked `SetAttribute` on action bars in a delve (#29).
   Add tooltip lines from a `hooksecurefunc` on the function that fills the
   tooltip instead.
+- **Blizzard nils about 290 globals before addons load**
+  (`Blizzard_EnvironmentCleanup`), among them some long-standing strings such as
+  `TOKEN_CURRENT_AUCTION_VALUE`. Before using a Blizzard global, check that it
+  isn't on that list; use a string in `localization.lua` instead (#21).
 - Blizzard shows the mission table (`ShowGarrisonMissionFrameForFollowerType`)
   before addon handlers for `GARRISON_MISSION_NPC_OPENED` run, so an addon
   loaded from that event finds the frame already shown and must set itself up

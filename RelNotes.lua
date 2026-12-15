@@ -8,7 +8,7 @@ self:HF_Paragraph('Description')
 self:Wiki([[
 = GarrisonCommander helps you when choosing the right follower for the right mission =
 == General enhancements ==
-* Mission panel is movable (position not saved, it's jus to see things, panel is so huge...)
+* Mission panel and shipyard move with a mover addon such as BlizzMove, header included
 * Success chance extimation shown in mission list (optionally considering only available followers)
 * Proposed party button
 * each follower can be ignored individually for each mission
@@ -21,7 +21,7 @@ self:Wiki([[
 * every follower line has now the icon for countered trait/ability
 * final success chance (optionally considering only available followers)
 == Silent mode ==
-typing /gac silent in chat will eliminate every chat message from GarrisonCommander
+typing /gac silent in chat turns GarrisonCommander's chat messages off (or back on)
 ]])
 self:HF_Paragraph('Release Notes')
 self:RelNotes(3,13,4,[[
