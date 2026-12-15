@@ -38,7 +38,7 @@ Only libraries with a clear license are committed here. The rest are fetched by 
 
 GarrisonCommander Continued starts from upstream release **3.13.2** (tag `3.13.2`, commit `ab6819a`). The first commit in this repository is that release's packaged addon files, unmodified, without the libraries the packager fetches. The packaged files differ from the upstream tag only where the BigWigs packager filled in version tokens and debug blocks.
 
-The second commit adds the API shim block from Octifiti's CurseForge comment, which the local copy this fork started from already carried. It is kept as found, in its own commit. Replacing these global shims is tracked in [#3](https://github.com/Tharavol/GarrisonCommanderContinued/issues/3), because they define globals that other addons may test for.
+The second commit adds the API shim block from Octifiti's CurseForge comment, which the local copy this fork started from already carried. It is kept as found, in its own commit. Because the shims defined globals that other addons may test for, [#3](https://github.com/Tharavol/GarrisonCommanderContinued/issues/3) later replaced them: the item functions are now aliased in the addon's own environment (`Init.lua`), and the library shims became fixes in pinned forks of LibInit and LibItemUpgradeInfo.
 
 The upstream repository also holds a separate `GarrisonCommander-Broker` addon, which the upstream packager moved out into its own folder. It is not part of this continuation.
 

@@ -25,9 +25,12 @@ the packager builds a `GarrisonCommander` folder from it (`package-as`).
 
 ## Current status
 
-Repository set up on 2026-12-14. No code changes yet: the tree is upstream 3.13.2
-plus Octifiti's CurseForge API shims and the continuation's docs and TOC identity
-changes.
+Repository set up on 2026-12-14 from upstream 3.13.2. The 12.1.7 fixes are in
+progress under milestone 3.13.3; `CHANGELOG.md` lists what has landed. The
+community API shims are gone: removed item functions (`GetItemInfo`,
+`GetItemCount`) are aliased to `C_Item` in the addon's own environment
+(`ns.Configure()`, `Init.lua`), never in `_G`. A file that doesn't call
+`ns.Configure()` needs its own `local` alias.
 
 First in-game pass on 12.1.7 (2026-12-14, command table only; see #1): the
 command table errors in `CreateHeader` because the packaged LibInit 84

@@ -4,6 +4,8 @@ assert(LibInit,me .. ": Missing LibInit, please reinstall")
 local minvers=39
 assert(minor>=minvers,me ..': Need at least Libinit version ' .. minvers)
 local _G=_G
+-- GetItemInfo is gone on 12.x (#3).
+local GetItemInfo=C_Item.GetItemInfo
 local setmetatable=setmetatable
 local pairs=pairs
 local GetTime=GetTime
@@ -370,6 +372,10 @@ __newindex=function(t,k,v)
 end
 }
 )
+-- Item functions removed from the global table on 12.x (#3). Kept in the addon's
+-- own environment, not _G, so other addons never see them.
+rawset(ENV,"GetItemInfo",C_Item.GetItemInfo)
+rawset(ENV,"GetItemCount",C_Item.GetItemCount)
 
 ---@function [parent=#ns] Configure
 function ns.Configure()

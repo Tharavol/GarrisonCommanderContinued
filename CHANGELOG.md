@@ -8,6 +8,7 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 
 - Continued as GarrisonCommander Continued: the AddOns list shows the new title, and the TOC points to this repository. The folder, `/gac` command and saved settings are unchanged.
 - Both TOCs target `## Interface: 120107`, so the AddOns list no longer shows the addon as out of date on 12.1.7. The Simplified and Traditional Chinese descriptions now appear under the right locales ([#2](https://github.com/Tharavol/GarrisonCommanderContinued/issues/2)).
+- The addon no longer defines `GetItemInfo`, `GetItemCount`, `GetMoneyString`, `GetBuildInfo` or `GARRISON_FOLLOWER_MAX_UPGRADE_QUALITY` as globals, so other addons that test for those functions see the real client. The removed item functions are aliased to `C_Item` inside the addon only ([#3](https://github.com/Tharavol/GarrisonCommanderContinued/issues/3)).
 
 ### Fixed
 
