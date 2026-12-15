@@ -25,14 +25,12 @@ local new, del=ns.new,ns.del
 -- Mission caching is a bit different fron follower caching mission appears and disappears on a regular basis
 local module=addon:NewSubClass('MissionCache') --#module
 
-function module:OnInitialized()
-  if module.initalized then return end
---@debug@
-  print("OnInitialized")
---@end-debug@
-	--Building price function
-	--> has auction addons installed?
-	local appraisers={}
+-- Auction price sources, found on first use. GarrisonCommander can now load while the
+-- mission table is already shown (#29), and the list then asks for prices before this
+-- module's OnInitialized runs, so the price function can't be built there.
+local appraisers
+local function FindAppraisers()
+	appraisers={}
 	local trash={}
 ---@diagnostic disable-next-line: undefined-field
 	if _G.AucAdvanced then
@@ -60,32 +58,40 @@ function module:OnInitialized()
 		addon.AuctionPrices=true
 		appraisers.AH=GetAuctionBuyout
 	end
-	local function GetMarketValue(_,itemId)
-		local rc
-		local price,source=0,"Unk"
-		local itemlink=select(2,GetItemInfo(itemId))
-		if itemlink then
-			if not I:IsBop(itemlink) then
-				for i,k in pairs(appraisers) do
-					rc,price=pcall(k,itemId)
-					if rc and price and price >0 then
-						source=i
-						break
-					end
-					price=0
+end
+---Best of the auction price and the vendor price for an item, and where it came from.
+function addon:GetMarketValue(itemId)
+	if not appraisers then FindAppraisers() end
+	local rc
+	local price,source=0,"Unk"
+	local itemlink=select(2,GetItemInfo(itemId))
+	if itemlink then
+		if not I:IsBop(itemlink) then
+			for i,k in pairs(appraisers) do
+				rc,price=pcall(k,itemId)
+				if rc and price and price >0 then
+					source=i
+					break
 				end
+				price=0
 			end
-			local vendorprice=tonumber(select(11,GetItemInfo(itemId))) or 0
-			if price >vendorprice then
-				return price,source
-			else
-				return vendorprice,'Vendor'
-			end
-		else
-			return price,source
 		end
+		local vendorprice=tonumber(select(11,GetItemInfo(itemId))) or 0
+		if price >vendorprice then
+			return price,source
+		else
+			return vendorprice,'Vendor'
+		end
+	else
+		return price,source
 	end
-	addon.GetMarketValue=GetMarketValue
+end
+
+function module:OnInitialized()
+  if module.initalized then return end
+--@debug@
+  print("OnInitialized")
+--@end-debug@
 end
 local function scan(t,s)
 	if type(t)=="table" then
@@ -151,7 +157,6 @@ function module:AddExtraData(mission)
 				-- A container counts at its own price: the game doesn't say what it holds, and
 				-- the 2017 Wowhead drop tables that did are gone (#21).
 				if v.itemID then
-					-- addon's, not self's: OnInitialized sets it on addon after this module exists.
 					local sellvalue=addon:GetMarketValue(v.itemID)
 					if not tonumber(sellvalue) then
 						print(mission.missionID,"sellvalue for",v.itemID,"was non numeric:",sellvalue)
