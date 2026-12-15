@@ -27,8 +27,6 @@ stds.wow = {
         "dbGAC", "dbGACperChar",
         -- Mutated in place: new popups, and fields on Blizzard's mission frame.
         "StaticPopupDialogs", "GarrisonBuildingFrame", "GarrisonMissionFrame",
-        -- Defined in _G by FollowerPage.lua.
-        "GarrisonTraitCounter_OnEnter",
         -- Named frames the addon creates.
         "GarrisonCommanderQuickMissionComplete", "GCQuickShipMissionCompletionButton",
     },
@@ -50,9 +48,6 @@ stds.wow = {
         "PanelTemplates_GetSelectedTab", "PlaySound", "ReloadUI", "SecondsToTime",
         "SetOverrideBindingClick", "StaticPopup_Hide", "StaticPopup_Show", "UnitFactionGroup",
         "hooksecurefunc",
-        "UIDropDownMenu_AddButton", "UIDropDownMenu_CreateInfo", "UIDropDownMenu_Initialize",
-        "UIDropDownMenu_JustifyText", "UIDropDownMenu_SetButtonWidth",
-        "UIDropDownMenu_SetSelectedID", "UIDropDownMenu_SetText", "UIDropDownMenu_SetWidth",
 
         -- Garrison UI (Blizzard_GarrisonUI and the minimap button)
         "ExpansionLandingPage", "ExpansionLandingPageMinimapButton", "Garrison_LoadUI",
@@ -61,7 +56,7 @@ stds.wow = {
         "GarrisonLandingPage", "GarrisonMissionFrameMissions",
         "GarrisonMissionFrame_SetItemRewardDetails", "GarrisonMissionPageFollowerFrame_OnEnter",
         "GarrisonRecruiterFrame", "GarrisonShipyardFrame", "GarrisonShipyardMapMissionTooltip",
-        "GarrisonShipyardMap_UpdateMissions", "GarrisonThreatCountersFrame",
+        "GarrisonShipyardMap_UpdateMissions",
         "ShowGarrisonLandingPage",
         "GARRISON_CURRENCY", "GARRISON_FOLLOWER_MAX_LEVEL", "GARRISON_FOLLOWER_MAX_UPGRADE_QUALITY",
         "GARRISON_LONG_MISSION_TIME", "GARRISON_LONG_MISSION_TIME_FORMAT",
@@ -119,10 +114,6 @@ end
 -- Known problems, each tracked. Remove an entry when its issue is fixed.
 files["MissionControl.lua"] = {ignore = {
     "113/event", "113/oldsettings", -- never defined (#23)
-}}
-files["FollowerPage.lua"] = {ignore = {
-    "113/EasyMenu", -- removed in 11.0 (#17)
-    "113/GarrisonTraitCountersFrame", -- not in the 12.1.7 UI (#18)
 }}
 files["GarrisonCommander.lua"] = {ignore = {
     "113/GarrisonFollowerPortrait_Set", -- gone; the file falls back to its own

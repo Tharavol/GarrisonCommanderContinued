@@ -6,7 +6,6 @@ local addon=ns.addon --#addon
 local factory=addon:GetFactory()
 local wipe=wipe
 local pairs=pairs
-local kpairs=addon:GetKpairs()
 local tinsert=tinsert
 local coroutine=coroutine
 local GetItemInfo=GetItemInfo
@@ -23,10 +22,6 @@ local NO=NO
 ---@diagnostic disable-next-line: undefined-field
 local GARRISON_FOLLOWER_MAX_ITEM_LEVEL= _G.GARRISON_FOLLOWER_MAX_ITEM_LEVEL or 675
 local module=addon:NewSubClass("FollowerPage") --#module
-local UIDropDownMenu_SetSelectedID,	UIDropDownMenu_Initialize,	UIDropDownMenu_CreateInfo,UIDropDownMenu_AddButton
-=UIDropDownMenu_SetSelectedID,UIDropDownMenu_Initialize,	UIDropDownMenu_CreateInfo,UIDropDownMenu_AddButton
-local UIDropDownMenu_SetWidth,UIDropDownMenu_SetButtonWidth,UIDropDownMenu_JustifyText=UIDropDownMenu_SetWidth,UIDropDownMenu_SetButtonWidth,UIDropDownMenu_JustifyText
-local UIDropDownMenu_SetText=UIDropDownMenu_SetText
 function module:ShowImprovements()
 	local scroller=self:GetScroller("Items")
 	scroller:AddRow("Follower Upgrades",C.Orange())
@@ -264,140 +259,14 @@ function module:DelayedRefresh(delay)
 end
 function module:OnInitialized()
 	self:SafeSecureHookScript("GarrisonMissionFrame","OnShow","Setup")
-	for catId,list in pairs (ns.traitTable) do
-		for abId,_ in pairs(list) do
-			ns.traitTable[catId][abId]=G.GetFollowerAbilityName(abId)
-		end
-	end
-ns.catTable={
-	[L["Environment Preference"]]=1,
-	[L["Increased Rewards"]]=2,
-	[L["Mission Duration"]]=3,
-	[L["Mission Success"]]=4,
-	[L["Other"]]=5,
-	[L["Profession"]]=6,
-	[L["Racial Preference"]]=7,
-	[L["Slayer"]]=8,
-	[L["Threat Counter"]]=9,
-}
-
 end
 function module:Setup()
 	self:RegisterEvent("GARRISON_FOLLOWER_UPGRADED","DelayedRefresh")
 	self:RegisterEvent("CHAT_MSG_LOOT","DelayedRefresh")
---@debug@
-	self:GarrisonTraitCountersFrame_OnLoad(GarrisonTraitCountersFrame, L["%s |4follower:followers; with %s"] .. " (%d)")
---@end-debug@
---[===[@non-debug@
-	self:GarrisonTraitCountersFrame_OnLoad(GarrisonTraitCountersFrame, L["%s |4follower:followers; with %s"])
---@end-non-debug@]===]
-	self:SafeSecureHookScript(GarrisonTraitCountersFrame,"OnEvent","GarrisonTraitCountersFrame_OnEvent")
-	self:SafeSecureHookScript(GarrisonTraitCountersFrame,"OnShow","GarrisonTraitCountersFrame_OnShow")
 	self:ShowUpgradeButtons()
 end
 function module:Cleanup()
 	self:UnregisterAllEvents()
-end
---[[
-		<Scripts>
-			<OnLoad function="GarrisonTraitCountersFrame_OnLoad"/>
-			<OnEvent function="GarrisonTraitCountersFrame_OnEvent"/>
-			<OnShow function="GarrisonTraitCountersFrame_Update"/>
-		</Scripts>
---]]
-local list={}
-local chooser
-local function sel(this,category,categoryId)
-	--UIDropDownMenu_SetSelectedID(chooser,index)
-	module:FillCounters(chooser:GetParent(),categoryId)
-	UIDropDownMenu_SetText(chooser,category)
-end
-function module:GarrisonTraitCountersFrame_OnLoad(this, tooltipString)
-	if true then return end
-	this:ClearAllPoints()
-	this:SetParent(GarrisonThreatCountersFrame:GetParent())
-	this:SetPoint("BOTTOMLEFT",185,0)
-	this:Show()
-	this.tooltipString = tooltipString;
-	if not this.choice then
-		this.choice=CreateFrame('Frame',this:GetName()..'Choice',this,"UIDropDownMenuTemplate")
-		this.choice.button=_G[this.choice:GetName()..'Button']
-		chooser=this.choice
-		this.choice:SetPoint("TOPLEFT",-192,0)
-	end
-	this.TraitsList[1]:SetScript("OnEnter",_G.GarrisonTraitCounter_OnEnter)
-	--this.TraitsList[1]:SetScript("OnEnter",pp)
-	local startcat=""
-	do
-		local frame=this.choice
-		if #list > 0 then wipe(list) end
-		local done
-		local i=0
-		print("Using",kpairs)
-		for k,v in kpairs(ns.catTable) do
-			if not done then
-				done=true
-				module:FillCounters(this,v)
-				startcat=k
-			end
-			if ns.traitTable[v] then
-				i=i+1
-				tinsert(list,{text=k,value=v,func=sel,arg1=k,arg2=v,notCheckable=true})
-			end
-		end
-		done=nil
-		frame.button:SetScript("OnClick",function() EasyMenu(list,frame,this,-180,-7,nil,5) end )
-		--EasyMenu(list,frame,this,0,0,nil,5)
-		UIDropDownMenu_SetWidth(frame, 150);
-		UIDropDownMenu_SetButtonWidth(frame, 174)
-		UIDropDownMenu_SetText(frame,startcat)
-		UIDropDownMenu_JustifyText(frame, "LEFT")
-	end
-	this:RegisterEvent("GARRISON_FOLLOWER_LIST_UPDATE");
-end
-function module:GarrisonTraitCountersFrame_OnEvent(this, event, ...)
-	if ( this:IsVisible() ) then
-		self:GarrisonTraitCountersFrame_OnShow(this);
-	end
-end
-
-function module:GarrisonTraitCountersFrame_OnShow(this)
-	for i = 1, #this.TraitsList do
-		local t=addon:GetFollowersWithTrait(this.TraitsList[i].id)
-		local n=t and #t or 0
-		this.TraitsList[i].Count:SetText(n);
-	end
-end
-
----@function [parent=#addon] GarrisonTraitCounter_OnEnter
--- Need to be a global
----@diagnostic disable-next-line: inject-field
-function _G.GarrisonTraitCounter_OnEnter(this)
-	GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
-	GameTooltip:SetText(this:GetParent().tooltipString:format(this.Count:GetText(), this.name,this.id) , nil, nil, nil, nil, true);
-end
-function module:FillCounters(this,category)
-	local i=0
-	for id,name in pairs(ns.traitTable[category]) do
-		i=i+1
-		local frame = this.TraitsList[i];
-		local offset=(ns.bigscreen and 22 or 17)
-
-		if ( not frame ) then
-			frame = CreateFrame("Button", nil, this, "GarrisonTraitCounterTemplate");
-			frame:SetPoint("LEFT", this.TraitsList[i-1], "RIGHT", 14, 0);
-			frame:SetScript("OnEnter",GarrisonTraitCounter_OnEnter)
-			this.TraitsList[i] = frame;
-		end
-		frame.Icon:SetTexture(G.GetFollowerAbilityIcon(id))
-		frame.name = name;
-		frame.id = id;
-		frame:Show()
-	end
-	self:GarrisonTraitCountersFrame_OnShow(GarrisonTraitCountersFrame)
-	for j=i+1,#this.TraitsList do
-		this.TraitsList[j]:Hide()
-	end
 end
 -- Binding descriptions
 ---@diagnostic disable-next-line: inject-field
