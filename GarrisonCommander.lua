@@ -121,12 +121,8 @@ local GSF=GSF
 local GMFRewardPage=								GMF.MissionComplete
 local GMFMissions=									GMF.MissionTab.MissionList
 local GMFRewardSplash=								GMF.MissionTab.MissionList.CompleteDialog
-local GMFMissionsListScrollFrame=					GMF.MissionTab.MissionList.ScropllBox
-local GMFMissionsListScrollFrameScrollChild=		GMF.MissionTab.MissionList.ScrollBox.scrollChild
 local GMFFollowers=									GMF.FollowerList
 local GMFMissionFrameFollowers=						GMFFollowers
-local GMFFollowersListScrollFrame=					GMFFollowers.listScroll
-local GMFFollowersListScrollFrameScrollChild=		GMFFollowers.ScrollBox.scrollChild
 local GMFMissionPage=								GMF.MissionTab.MissionPage
 --dictionary
 local IGNORE_UNAIVALABLE_FOLLOWERS=IGNORE.. ' ' .. UNAVAILABLE
@@ -2015,10 +2011,8 @@ function addon:GrowPanel()
 		GMF:SetHeight(BIGSIZEH)
 		GMFMissions:SetPoint("BOTTOMRIGHT",GMF,-25,35)
 		GMFFollowers:SetPoint("BOTTOMLEFT",GMF,-35,65)
-		GMFMissionsListScrollFrameScrollChild:ClearAllPoints()
-		GMFMissionsListScrollFrameScrollChild:SetPoint("TOPLEFT",GMFMissionsListScrollFrame)
-		GMFMissionsListScrollFrameScrollChild:SetPoint("BOTTOMRIGHT",GMFMissionsListScrollFrame)
-		GMFFollowersListScrollFrameScrollChild:SetPoint("BOTTOMLEFT",GMFFollowersListScrollFrame,-35,35)
+		-- The pre-ScrollBox list re-anchoring that was here read fields that no longer
+		-- exist (#6). A ScrollBox lays out its own ScrollTarget.
 		GMF.MissionCompleteBackground:SetWidth(BIGSIZEW)
 	else
 		GCF:SetWidth(GMF:GetWidth())

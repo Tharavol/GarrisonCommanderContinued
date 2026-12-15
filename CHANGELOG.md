@@ -10,6 +10,7 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 - Both TOCs target `## Interface: 120107`, so the AddOns list no longer shows the addon as out of date on 12.1.7. The Simplified and Traditional Chinese descriptions now appear under the right locales ([#2](https://github.com/Tharavol/GarrisonCommanderContinued/issues/2)).
 - The addon no longer defines `GetItemInfo`, `GetItemCount`, `GetMoneyString`, `GetBuildInfo` or `GARRISON_FOLLOWER_MAX_UPGRADE_QUALITY` as globals, so other addons that test for those functions see the real client. The removed item functions are aliased to `C_Item` inside the addon only ([#3](https://github.com/Tharavol/GarrisonCommanderContinued/issues/3)).
 - The backdrop helpers give a frame Blizzard's backdrop support when it lacks it, so a frame created without `BackdropTemplate` no longer errors on `SetBackdrop` ([#5](https://github.com/Tharavol/GarrisonCommanderContinued/issues/5)).
+- Removed references to the mission and follower lists from before Blizzard's ScrollBox lists (`listScroll`, `scrollChild`). They were always nil and would have errored in the disabled large-window layout ([#6](https://github.com/Tharavol/GarrisonCommanderContinued/issues/6)).
 
 ### Fixed
 
