@@ -11,7 +11,6 @@ local pairs=pairs
 local format=format
 local tonumber=tonumber
 local tinsert=tinsert
-local loadstring=loadstring
 local assert=assert
 local rawset=rawset
 local strsplit=strsplit
@@ -114,34 +113,6 @@ setmetatable(filters,{
 --]]
 local nop={addRow=function() end}
 local scroller=nop
-local function CreateFilter(missionClass)
-	local code = [[
-	local filters,print,pairs = ...
-	local function filterdata(followers,missionID)
-		for followerID,_ in pairs(followers) do
-			if TEST then
-				print("Removing",C_Garrison.GetFollowerName(followerID),"due to TEST", TEST)
-				followers[followerID] = nil
-			else
-				print("Keeping",C_Garrison.GetFollowerName(followerID),"due to TEST", TEST)
-			end
-		end
-	end
-	return filterdata
-	]]
-	code = code:gsub("TEST", " filters." ..missionClass .."(followerID,missionID)")
-
---@debug@
-print("Compiling ",missionClass,"filterOut")
---@end-debug@
-	return assert(loadstring(code, "filterOut for " .. missionClass))(filters,print,pairs)
-end
-
-local filterTypes = setmetatable({}, {__index=function(self, missionClass)
-	local filterOut = CreateFilter(missionClass)
-	rawset(self, missionClass, CreateFilter(missionClass))
-	return filterOut
-end})
 local function AddMoreFollowers(self,mission,scores,justdo,max)
 	if #scores==0 then return end
 	local missionID=mission.missionID
