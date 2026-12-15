@@ -1,4 +1,4 @@
-## Interface: 120100, 120105
+## Interface: 120107
 ## Title: GarrisonCommander Continued
 ## IconTexture: 134414
 ## Category-enUS: Expansion Features
@@ -21,8 +21,8 @@
 ## Notes-koKR: 클릭 등을 통해 임무에 모든 추종자 보내기
 ## Notes-deDE: Senden Sie alle Anhänger auf einer Mission mit einem Klick und mehr
 ## Notes-ruRU: Отправить всех последователей на миссии со щелчком и более
-## Notes-zhTW: 发送所有的追随者与点击多任务
-## Notes-zhCN: 發送所有的追隨者與點擊多任務
+## Notes-zhTW: 發送所有的追隨者與點擊多任務
+## Notes-zhCN: 发送所有的追随者与点击多任务
 ## Author: Alar of Daggerspine, Tharavol
 ## Version: @project-version@
 ## OptionalDeps: Ace3,LibInit

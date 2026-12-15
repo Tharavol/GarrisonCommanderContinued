@@ -7,6 +7,7 @@ All notable changes to GarrisonCommander Continued are listed here. The format f
 ### Changed
 
 - Continued as GarrisonCommander Continued: the AddOns list shows the new title, and the TOC points to this repository. The folder, `/gac` command and saved settings are unchanged.
+- Both TOCs target `## Interface: 120107`, so the AddOns list no longer shows the addon as out of date on 12.1.7. The Simplified and Traditional Chinese descriptions now appear under the right locales ([#2](https://github.com/Tharavol/GarrisonCommanderContinued/issues/2)).
 
 ### Fixed
 
