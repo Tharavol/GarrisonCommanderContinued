@@ -1,7 +1,6 @@
-local me, ns = ...
+local _, ns = ...
 ns.Configure()
 local addon=addon --#addon
-local _G=_G
 -- Courtesy of Motig
 -- Concept and interface reused with permission
 -- Mission building rewritten from scratch
@@ -17,7 +16,6 @@ local wipe=wipe
 local pairs=pairs
 local tinsert=tinsert
 local tremove=tremove
-local dbg
 local tItems ={
 	--[[
 	{t = 'Enable/Disable money rewards.', i = 'Interface\\Icons\\inv_misc_coin_01', key = 'gold'},
@@ -45,7 +43,6 @@ local LE_FOLLOWER_TYPE_GARRISON_6_0=Enum.GarrisonFollowerType.FollowerType_6_0_G
 
 local module=addon:NewSubClass("MissionControl") --#module
 function module:AcceptMission(missionID,class,value,name,choosenby)
-	local ar=settings.allowedRewards
 	value=tonumber(value)
 	if not value then
 		value=tonumber(self:GetMissionData(missionID,class)) or 0
@@ -90,7 +87,6 @@ function module:CreateMissionList(workList)
 	wipe(workList)
 	wipe(choosenby)
 	for _,missionID in self:GetMissionIterator() do
-		local discarded=false
 		local class=self:GetMissionData(missionID,"class")
 		local moreClasses=self:GetMissionData(missionID,"moreClasses")
 		local name=self:GetMissionData(missionID,"name")
@@ -112,11 +108,10 @@ function module:CreateMissionList(workList)
 			end
 		until true
 	end
-	local parties=self:GetParty()
 	table.sort(choosenby)
 	local used=new()
 	for i=1,#choosenby do
-		local _1,_2,missionId,_=strsplit('@',choosenby[i])
+		local _,_,missionId=strsplit('@',choosenby[i])
 		if not used[missionId] then
 			tinsert(workList,tonumber(missionId))
 			used[missionId]=true
@@ -249,7 +244,7 @@ do
 	end
 end
 
-function module:OnClick_Run(this,button)
+function module:OnClick_Run(this)
 	local GMC=GMF.MissionControlTab
 	this:Disable()
 	do
@@ -259,7 +254,7 @@ function module:OnClick_Run(this,button)
 		GMC.list.widget:SetTitleColor(C.Yellow())
 		-- Raw hook on our own button, not Blizzard's: it drives the coroutine from OnUpdate
 		self:Unhook(GMC.runButton,'OnUpdate')
-		self:RawHookScript(GMC.runButton,'OnUpdate',function(this,ts)
+		self:RawHookScript(GMC.runButton,'OnUpdate',function(_,ts)
 			elapsed=elapsed+ts
 			if (elapsed>0.25) then
 				elapsed=0
@@ -275,7 +270,7 @@ function module:OnClick_Run(this,button)
 		)
 	end
 end
-function module:OnClick_Start(this,button)
+function module:OnClick_Start(this)
 	local GMC=GMF.MissionControlTab
 	GMC.list.widget:ClearChildren()
 	if (self:GetTotFollowers(AVAILABLE) == 0) then
@@ -330,7 +325,7 @@ local function buildDragging(frame,drawItemButtons)
 	end)
 	frame:RegisterForDrag("LeftButton")
 	frame:SetMovable(true)
-	frame:SetScript("OnDragStart",function(this,button)
+	frame:SetScript("OnDragStart",function(this)
 			--@debug@
 			print("Start",this:GetName(),mouseFocusName(),this:GetID(),this.key)
 			--@end-debug@
@@ -340,7 +335,7 @@ local function buildDragging(frame,drawItemButtons)
 			this.oldframestrata=this:GetFrameStrata()
 			this:SetFrameStrata("FULLSCREEN_DIALOG")
 	end)
-	frame:SetScript("OnDragStop",function(this,button)
+	frame:SetScript("OnDragStop",function(this)
 		this:StopMovingOrSizing()
 		--@debug@
 		print("Stopped",this:GetName(),mouseFocusName(),this:GetID(),this.key)
@@ -386,8 +381,6 @@ local function drawItemButtons(frame)
 	local GMC=GMF.MissionControlTab
 	frame=frame or GMC.rewards
 	local scale=1.0
-	local h=37 -- itemButtonTemplate standard size
-	local gap=5
 	local single=settings.useOneChance
 	--for j = 1, #tItems do
 	--local i=tOrder[j]
@@ -554,7 +547,6 @@ local function toggleEpicWarning()
 	end
 end
 function module:OnInitialized()
-	local bigscreen=ns.bigscreen
 	chestTexture='GarrMission-'..UnitFactionGroup('player').. 'Chest'
 	local GMC = CreateFrame('FRAME', nil, GMF)
 	GMF.MissionControlTab=GMC
@@ -668,7 +660,7 @@ function module:BuildChance()
 	end
 	GMC.cs = factory:Slider(frame,0,100,settings.minimumChance,L['Minumum needed chance'],L["Mission with lower success chance will be ignored"]) -- Slider
 	GMC.cs:SetPoint('CENTER', 0, -25)
-	GMC.cs:SetScript('OnValueChanged', function(self, value)
+	GMC.cs:SetScript('OnValueChanged', function(_, value)
 		local value = math.floor(value)
 		GMC.ct:SetText(value..'%')
 		settings.minimumChance = value
@@ -725,10 +717,10 @@ function addon:ApplyGCSKIPRARE(value)
 	settings.skipRare=value
 	module:Refresh()
 end
-function addon:ApplyMINXPLEVEL(value)
+function addon:ApplyMINXPLEVEL()
 	module:Refresh()
 end
-function addon:ApplyMINGOLD(value)
+function addon:ApplyMINGOLD()
 	module:Refresh()
 end
 function module:BuildFlags()

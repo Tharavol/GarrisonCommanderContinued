@@ -59,7 +59,7 @@ local NavalDomination={
 ns.quests={}
 ns.quests[NavalDomination.Alliance]=C_QuestLog.IsQuestFlaggedCompleted(NavalDomination.Alliance)
 ns.quests[NavalDomination.Horde]=C_QuestLog.IsQuestFlaggedCompleted(NavalDomination.Horde)
-function addon:EventQUEST_TURNED_IN(event,quest,item,gold)
+function addon:EventQUEST_TURNED_IN(_,quest)
 	ns.quests[quest]=true
 end
 ns.new=addon:Wrap("NewTable")
@@ -266,7 +266,7 @@ local function tickleItems()
 		GetItemInfo(itemID)
 		coroutine.yield(true)
 	end
-	for i,v in pairs(items) do
+	for i,_ in pairs(items) do
 		GetItemInfo(i)
 		coroutine.yield(true)
 	end

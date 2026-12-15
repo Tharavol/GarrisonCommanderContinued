@@ -1,24 +1,14 @@
-local me, ns = ...
-local pp=print
+local _, ns = ...
 local _G=_G
 ns.Configure()
 local addon=ns.addon --#addon
-local factory=addon:GetFactory()
-local wipe=wipe
 local pairs=pairs
-local tinsert=tinsert
-local coroutine=coroutine
 local GetItemInfo=GetItemInfo
 local GarrisonMissionFrame_SetItemRewardDetails=GarrisonMissionFrame_SetItemRewardDetails
 local GetItemCount=GetItemCount
 local strsplit=strsplit
-local GarrisonFollower_DisplayUpgradeConfirmation=GarrisonFollower_DisplayUpgradeConfirmation
-local StaticPopup_Show=StaticPopup_Show
 local CONFIRM_GARRISON_FOLLOWER_UPGRADE=CONFIRM_GARRISON_FOLLOWER_UPGRADE
 local GameTooltip=GameTooltip
-local StaticPopupDialogs=StaticPopupDialogs
-local YES=YES
-local NO=NO
 ---@diagnostic disable-next-line: undefined-field
 local GARRISON_FOLLOWER_MAX_ITEM_LEVEL= _G.GARRISON_FOLLOWER_MAX_ITEM_LEVEL or 675
 local module=addon:NewSubClass("FollowerPage") --#module
@@ -39,15 +29,15 @@ function module:ShowImprovements()
 			GameTooltip:AddLine("Reward")
 			GameTooltip:SetItemByID(this:GetUserData("item"))
 			GameTooltip:Show() end)
-			b:SetCallback("OnLeave",function(this) GameTooltip:Hide() end)
+			b:SetCallback("OnLeave",function() GameTooltip:Hide() end)
 --@debug@
-			b:SetCallback("OnClick",function(this) print("Click") end)
+			b:SetCallback("OnClick",function() print("Click") end)
 --@end-debug@
 		end
 	end
 	scroller:AddRow("Item Tokens",C.Orange())
-	for i,v in pairs(self:GetItems()) do
-		local b=scroller:AddItem(i)
+	for i,_ in pairs(self:GetItems()) do
+		scroller:AddItem(i)
 	end
 end
 local CONFIRM1=L["Upgrading to |cff00ff00%d|r"].."\n" .. CONFIRM_GARRISON_FOLLOWER_UPGRADE
@@ -93,10 +83,10 @@ local colors={
 	[630]="Rare",
 	[645]="Epic"
 }
-function addon:ApplyUPG(value)
+function addon:ApplyUPG()
 	module:ShowUpgradeButtons()
 end
-function addon:ApplySWAPBUTTONS(value)
+function addon:ApplySWAPBUTTONS()
 	module:ShowUpgradeButtons()
 end
 function module:BindingClick(tipo,level)

@@ -1,5 +1,4 @@
-local me, ns = ...
-local print=print
+local me = ...
 local gc,gb="GarrisonCommander","GarrisonCommander-Broker"
 local garrison,orderhall,champion,sanctum=
 MINIMAP_GARRISON_LANDING_PAGE_TOOLTIP,
@@ -11,12 +10,6 @@ local LE_GARRISON_TYPE_7_0=Enum.GarrisonType.Type_7_0_Garrison
 local LE_GARRISON_TYPE_8_0=Enum.GarrisonType.Type_8_0_Garrison
 local LE_GARRISON_TYPE_9_0=Enum.GarrisonType.Type_9_0_Garrison
 local IsAddOnLoaded=C_AddOns.IsAddOnLoaded
-local descriptions={
-[LE_GARRISON_TYPE_6_0] = "Garrison",
-[LE_GARRISON_TYPE_7_0]= "Order Hall",
-[LE_GARRISON_TYPE_8_0] = "CHampion Missions",
-[LE_GARRISON_TYPE_9_0] = "Covenant"
-}
 local function addTooltip(d,key,message)
   if (d==message) then return end
   GameTooltip:AddLine(key .. " " .. message)
@@ -35,7 +28,7 @@ if (me ==  gc and  not IsAddOnLoaded(gb) or
     end
     )
     ExpansionLandingPageMinimapButton:HookScript("OnClick",
-      function (this,button)
+      function ()
         local shift,ctrl,alt=IsShiftKeyDown(),IsControlKeyDown(),IsAltKeyDown()
         local requested=0
         if ctrl then
@@ -56,7 +49,6 @@ if (me ==  gc and  not IsAddOnLoaded(gb) or
         end
           if InCombatLockdown() then return end
         local actual=GarrisonLandingPage.garrTypeID
-        local original=requested
         if ExpansionLandingPage and ExpansionLandingPage:IsShown() then
            ExpansionLandingPage:Hide()
         end

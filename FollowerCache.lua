@@ -1,4 +1,4 @@
-local me,ns=...
+local _,ns=...
 ns.Configure()
 --@debug@
 print("loaded")
@@ -9,7 +9,6 @@ local addon=addon --#addon
 local type=type
 local select=select
 local pairs=pairs
-local tonumber=tonumber
 local tinsert=tinsert
 local tContains=tContains
 local wipe=wipe
@@ -20,12 +19,6 @@ local tostring=tostring
 local GetItemInfo=GetItemInfo
 local LE_FOLLOWER_TYPE_GARRISON_6_0=Enum.GarrisonFollowerType.FollowerType_6_0_GarrisonFollower
 local LE_FOLLOWER_TYPE_SHIPYARD_6_2=Enum.GarrisonFollowerType.FollowerType_6_0_Boat
-local LE_FOLLOWER_TYPE_GARRISON_7_0=Enum.GarrisonFollowerType.FollowerType_7_0_GarrisonFollower
-local LE_FOLLOWER_TYPE_GARRISON_8_0=Enum.GarrisonFollowerType.FollowerType_8_0_GarrisonFollower
-local LE_GARRISON_TYPE_6_0=Enum.GarrisonType.Type_6_0_Garrison
-local LE_GARRISON_TYPE_6_2=Enum.GarrisonType.Type_6_2_Garrison
-local LE_GARRISON_TYPE_7_0=Enum.GarrisonType.Type_7_0_Garrison
-local LE_GARRISON_TYPE_8_0=Enum.GarrisonType.Type_8_0_Garrison
 local maxrank=_G.GARRISON_FOLLOWER_MAX_UPGRADE_QUALITY[LE_FOLLOWER_TYPE_GARRISON_6_0]*1000+GARRISON_FOLLOWER_MAX_LEVEL
 local module=addon:NewSubClass('FollowerCache') --#module
 local cache={} --#cache
@@ -48,7 +41,7 @@ function module:OnEvent(event,...)
 --@debug@
 print(event,...)
 --@end-debug@
-	local followerType,followerID=...
+	local _,followerID=...
 	if self.caches[LE_FOLLOWER_TYPE_SHIPYARD_6_2].cache[followerID].followerID then
 		self.caches[LE_FOLLOWER_TYPE_SHIPYARD_6_2]:OnEvent(event,...)
 	elseif self.caches[LE_FOLLOWER_TYPE_GARRISON_6_0].cache[followerID].followerID then
@@ -61,10 +54,10 @@ print(event,...)
 end
 function cache:new(type)
 	local rc=setmetatable({type=type,names={},sorted={},threats={},traits={},cache={}},{__index=self})
-	setmetatable(rc.cache,{__index=function(t,k) return EMPTY end})
+	setmetatable(rc.cache,{__index=function() return EMPTY end})
 	return rc
 end
-function cache:OnEvent(event,followerType,followerID)
+function cache:OnEvent(event,_,followerID)
 	if event=="GARRISON_FOLLOWER_UPGRADED" or event=="GARRISON_FOLLOWER_XP_CHANGED" then
 		if (self.cache[followerID]) then
 			self.cache[followerID]['level']=G.GetFollowerLevel(followerID)

@@ -1,24 +1,14 @@
-local me, ns = ...
+local _, ns = ...
 ns.Configure()
 local addon=addon --#addon
 local _G=_G
 local GMF=GMF
 local GSF=GSF
 local qm=addon:NewSubModule("Quick") --#qm
-local format=format
-local ipairs=ipairs
-local NavalDomination={
-	Alliance=39068,
-	Horde=39246
-}
-local questid=NavalDomination[UnitFactionGroup("player")]
 function qm:OnInitialized()
 	ns.step="none"
 end
 local watchdog=0
-local function HasShipTable()
-	return ns.quests[39068] or ns.quests[39246] -- Naval Domination
-end
 
 -- backported from LibInit 41
 function addon:Popup(msg,timeout,OnAccept,OnCancel,data,StopCasting)
@@ -65,7 +55,7 @@ function addon:Popup(msg,timeout,OnAccept,OnCancel,data,StopCasting)
 	end
 	return StaticPopup_Show("LIBINIT_POPUP",timeout,SECONDS,data);
 end
-function addon:LogoutTimer(dialog,elapsed)
+function addon:LogoutTimer(dialog)
 	if dialog.which ~="LIBINIT_POPUP" then return end
 	local text = _G[dialog:GetName().."Text"];
 	local timeleft = ceil(dialog.timeleft);
@@ -106,7 +96,7 @@ function qm:RunQuick()
 	end
 
 end
-function addon:RunQuick(force)
+function addon:RunQuick()
 	local main=GMF:IsVisible() and GMF or GSF
 	if main.tabMC and main.tabMC:GetChecked() then
 		--self:OpenMissionControlTab()

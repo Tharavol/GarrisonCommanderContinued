@@ -1,7 +1,6 @@
-local me, ns = ...
+local _, ns = ...
 ns.Configure()
 local addon=addon --#addon
-local _G=_G
 -- Courtesy of Motig
 -- Concept and interface reused with permission
 -- Mission building rewritten from scratch
@@ -11,9 +10,7 @@ local factory=addon:GetFactory()
 local aMissions={}
 local choosenby={}
 local priority={}
-local forceRig=false
 local GSF=GSF
-local GSFMissions=GSFMissions
 local LE_FOLLOWER_TYPE_SHIPYARD_6_2=Enum.GarrisonFollowerType.FollowerType_6_0_Boat
 
 local GMCUsedFollowers={}
@@ -22,37 +19,22 @@ local wipe=wipe
 local pairs=pairs
 local tinsert=tinsert
 local tremove=tremove
-local dbg
-local new, del, copy =ns.new,ns.del,ns.copy
+local new, del=ns.new,ns.del
 
 local tItems ={}
 for _,data in ipairs(addon:GetRewardClasses(LE_FOLLOWER_TYPE_SHIPYARD_6_2)) do
 	tItems[data.key]=data
 end
 local classlist ---#table local reference to settings.rewardList
-local class2order=setmetatable({},{__index=function(t,v) if v=="rig" then return 0 else return 999 end end}) ---#table maps a classname to its priority
+local class2order=setmetatable({},{__index=function(_,v) if v=="rig" then return 0 else return 999 end end}) ---#table maps a classname to its priority
 local settings ---#table Pointer to settings in saved var
 local module=addon:NewSubClass("ShipControl") --#module
 local shipyard=addon:GetModule("ShipYard")
 
-local function chooseBestClass(class,moreClasses)
-	local i=class2order[class] or 999
-	local class=class
-	if type(moreClasses)=="table" then
-		for k,v in pairs(moreClasses) do
-			if class2order[k] < i then
-				class=k
-				i=class2order[class]
-			end
-		end
-	end
-
-end
 function module:AcceptMission(missionID,class,value,name,choosenby)
 --@debug@
 	print("Validating",name)
 --@end-debug@
-	local ar=settings.allowedRewards
 	value=tonumber(value)
 	if not value then
 		value=tonumber(self:GetMissionData(missionID,class)) or 0
@@ -102,7 +84,6 @@ function module:CreateMissionList(workList)
 	wipe(workList)
 	wipe(choosenby)
 	for _,missionID in addon:GetMissionIterator(LE_FOLLOWER_TYPE_SHIPYARD_6_2) do
-		local discarded=false
 		local class=self:GetMissionData(missionID,"class")
 		local moreClasses=self:GetMissionData(missionID,"moreClasses")
 		local name=self:GetMissionData(missionID,"name")
@@ -148,14 +129,13 @@ function module:CreateMissionList(workList)
 			end
 		until true
 	end
-	local parties=self:GetParty()
 	table.sort(choosenby)
 	--@debug@
 	print("Final worklist")
 	--@end-debug@
 	local used=new()
 	for i=1,#choosenby do
-		local _1,_2,missionId,_=strsplit('@',choosenby[i])
+		local _1,_2,missionId=strsplit('@',choosenby[i])
 		if not used[missionId] then
 			tinsert(workList,tonumber(missionId))
 			used[missionId]=true
@@ -315,7 +295,7 @@ do
 	end
 end
 
-function module:OnClick_Run(this,button)
+function module:OnClick_Run(this)
 	local GMC=GSF.MissionControlTab
 	this:Disable()
 	do
@@ -325,7 +305,7 @@ function module:OnClick_Run(this,button)
 		GMC.list.widget:SetTitleColor(C.Yellow())
 		-- Raw hook on our own button, not Blizzard's: it drives the coroutine from OnUpdate
 		self:Unhook(GMC.runButton,'OnUpdate')
-		self:RawHookScript(GMC.runButton,'OnUpdate',function(this,ts)
+		self:RawHookScript(GMC.runButton,'OnUpdate',function(_,ts)
 			elapsed=elapsed+ts
 			if (elapsed>0.25) then
 				elapsed=0
@@ -341,7 +321,7 @@ function module:OnClick_Run(this,button)
 		)
 	end
 end
-function module:OnClick_Start(this,button)
+function module:OnClick_Start(this)
 	local GMC=GSF.MissionControlTab
 	GMC.list.widget:ClearChildren()
 	if (shipyard:GetTotFollowers(AVAILABLE) == 0) then
@@ -396,7 +376,7 @@ local function buildDragging(frame,drawItemButtons)
 	end)
 	frame:RegisterForDrag("LeftButton")
 	frame:SetMovable(true)
-	frame:SetScript("OnDragStart",function(this,button)
+	frame:SetScript("OnDragStart",function(this)
 			--@debug@
 			print("Start",this:GetName(),mouseFocusName(),this:GetID(),this.key)
 			--@end-debug@
@@ -406,7 +386,7 @@ local function buildDragging(frame,drawItemButtons)
 			this.oldframestrata=this:GetFrameStrata()
 			this:SetFrameStrata("FULLSCREEN_DIALOG")
 	end)
-	frame:SetScript("OnDragStop",function(this,button)
+	frame:SetScript("OnDragStop",function(this)
 		this:StopMovingOrSizing()
 		--@debug@
 		print("Stopped",this:GetName(),mouseFocusName(),this:GetID(),this.key)
@@ -452,8 +432,6 @@ local function drawItemButtons(frame)
 	local GMC=GSF.MissionControlTab
 	frame=frame or GMC.rewards
 	local scale=1.0
-	local h=37 -- itemButtonTemplate standard size
-	local gap=5
 	local single=settings.useOneChance
 	--for j = 1, #tItems do
 	--local i=tOrder[j]
@@ -621,7 +599,6 @@ local function toggleEpicWarning()
 	end
 end
 function module:OnInitialized()
-	local bigscreen=ns.bigscreen
 	chestTexture='GarrMission-'..UnitFactionGroup('player').. 'Chest'
 	local GMC = CreateFrame('FRAME', nil, GSF)
 	GSF.MissionControlTab=GMC
@@ -683,16 +660,6 @@ function module:ShowList()
 	self:Print("Rewards list for profile",addon.db:GetCurrentProfile())
 	DevTools_Dump(settings.rewardList)
 end
-local function clone(from,to)
-	for k,v in pairs(from) do
-		if type(v)~="table" then
-			to[k]=v
-		else
-			to[k]=to[k] or {}
-			clone(v,to[k])
-		end
-	end
-end
 function module:RefreshConfig(event)
 	settings=addon.db.profile.shipControl
 	classlist=settings.rewardList
@@ -737,7 +704,7 @@ function module:BuildChance()
 	end
 	GMC.cs = factory:Slider(frame,0,100,settings.minimumChance,L['Minumum needed chance'],L["Mission with lower success chance will be ignored"]) -- Slider
 	GMC.cs:SetPoint('CENTER', 0, -25)
-	GMC.cs:SetScript('OnValueChanged', function(self, value)
+	GMC.cs:SetScript('OnValueChanged', function(_, value)
 		local value = math.floor(value)
 		GMC.ct:SetText(value..'%')
 		settings.minimumChance = value

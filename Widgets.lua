@@ -1,11 +1,8 @@
-local me, ns = ...
+local _, ns = ...
 ns.Configure()
 local addon=ns.addon
-local _G=_G
 local wipe=wipe
 local format=format
-local UNKNOWN=UNKNOWN
-local LE_FOLLOWER_TYPE_GARRISON_6_0=Enum.GarrisonFollowerType.FollowerType_6_0_GarrisonFollower 
 local LE_FOLLOWER_TYPE_SHIPYARD_6_2=Enum.GarrisonFollowerType.FollowerType_6_0_Boat
 
 local module=addon:NewSubModule("Widgets") --#module
@@ -53,7 +50,7 @@ local function GMCList()
 		self.frame:Hide()
 		self:Release()
 	end
-	function m:AddButton(text,action)
+	function m:AddButton(text)
 		local obj=self.scroll
 		local b=AceGUI:Create("Label")
 		b:SetFullWidth(true)
@@ -115,7 +112,6 @@ local function GMCList()
 --@debug@
 print(follower)
 --@end-debug@
-		local followerID=follower.followerID
 		local followerType=follower.followerTypeID
 		if xp < 0 then
 			return self:AddFollowerIcon(followerType,addon:GetFollowerTexture(follower),
@@ -125,8 +121,6 @@ print(follower)
 			return
 --			return self:AddFollowerIcon(followerType,addon:GetFollowerTexture(follower),format("%s is already at maximum xp",follower.fullname))
 		end
-		local quality=G.GetFollowerQuality(followerID) or follower.quality
-		local level=G.GetFollowerLevel(followerID) or follower.level
 		if levelup then
 			PlaySound(SOUNDKIT.UI_GARRISON_COMMAND_TABLE_FOLLOWER_LEVEL_UP);
 		end
@@ -175,8 +169,7 @@ print(follower)
 		return l
 	end
 	function m:AddItem(itemID,qt)
-		local obj=self.scroll
-		local _,itemlink,itemquality,_,_,_,_,_,_,itemtexture=GetItemInfo(itemID)
+		local _,itemlink,_,_,_,_,_,_,_,itemtexture=GetItemInfo(itemID)
 		if not itemlink then
 			self:AddIconText(itemtexture,itemID,qt)
 		else
@@ -245,9 +238,6 @@ end
 local function GMCLayer()
 	local Type="GMCLayer"
 	local Version=1
-	local function OnRelease(self)
-		wipe(self.childs)
-	end
 	local m={} --#GMCLayer
 	function m:OnAcquire()
 		self.frame:SetParent(UIParent)
@@ -389,12 +379,12 @@ local function GMCMissionButton()
 --@end-debug@
 			mb.Overlay:Show()
 			mb.Overlay.Overlay:SetAlpha(1)
-			for i,v in pairs(mb.gcPANEL.Party) do
+			for _,v in pairs(mb.gcPANEL.Party) do
 				v.PortraitFrame.Portrait:SetDesaturated(true)
 				v.PortraitFrame.PortraitRingQuality:Hide()
 				v.PortraitFrame.LevelBorder:Hide()
 			end
-			for i,v in pairs(mb.Rewards) do
+			for _,v in pairs(mb.Rewards) do
 				v.Icon:SetDesaturated(true)
 				v.Quantity:Hide()
 			end
@@ -402,12 +392,12 @@ local function GMCMissionButton()
 		else
 			mb.Overlay:Hide()
 			mb.Overlay.Overlay:SetAlpha(0.4)
-			for i,v in pairs(mb.gcPANEL.Party) do
+			for _,v in pairs(mb.gcPANEL.Party) do
 				v.PortraitFrame.Portrait:SetDesaturated(false)
 				v.PortraitFrame.PortraitRingQuality:Show()
 				v.PortraitFrame.LevelBorder:Show()
 			end
-			for i,v in pairs(mb.Rewards) do
+			for _,v in pairs(mb.Rewards) do
 				v.Icon:SetDesaturated(false)
 				v.Quantity:Show()
 			end

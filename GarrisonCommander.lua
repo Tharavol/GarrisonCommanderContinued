@@ -5,9 +5,7 @@ local pp=print
 ns.Configure()
 local _G=_G
 local HD=false
-local tremove=tremove
 local setmetatable=setmetatable
-local getmetatable=getmetatable
 local type=type
 local CreateFrame=CreateFrame
 local wipe=wipe
@@ -19,7 +17,6 @@ local collectgarbage=collectgarbage
 --@end-debug@
 local GMM=false
 local MP=false
-local MPGoodGuy=false
 local MPSwitch
 local dbg=false
 local trc=false
@@ -29,55 +26,21 @@ local minHeight
 local addon=addon --#addon
 local LE_FOLLOWER_TYPE_GARRISON_6_0=Enum.GarrisonFollowerType.FollowerType_6_0_GarrisonFollower
 local LE_FOLLOWER_TYPE_SHIPYARD_6_2=Enum.GarrisonFollowerType.FollowerType_6_0_Boat
-local LE_FOLLOWER_TYPE_GARRISON_7_0=Enum.GarrisonFollowerType.FollowerType_7_0_GarrisonFollower
-local LE_FOLLOWER_TYPE_GARRISON_8_0=Enum.GarrisonFollowerType.FollowerType_8_0_GarrisonFollower
 local LE_GARRISON_TYPE_6_0=Enum.GarrisonType.Type_6_0_Garrison
-local LE_GARRISON_TYPE_7_0=Enum.GarrisonType.Type_7_0_Garrison
-local LE_GARRISON_TYPE_8_0=Enum.GarrisonType.Type_8_0_Garrison
-local GARRISON_MISSION_AVAILABILITY1=GARRISON_MISSION_AVAILABILITY..'\n %s'
 local GARRISON_MISSION_AVAILABILITY2=GARRISON_MISSION_ENVIRONMENT:sub(1,10)..GARRISON_MISSION_AVAILABILITY..':|r %s'
 local GARRISON_MISSION_ID=GARRISON_MISSION_ENVIRONMENT:sub(1,10)..'MissionID:|r |cffffffff%s|r'
-local fakeinfo={followerID=false}
-local fakeframe={}
 local mainframes={
   [LE_FOLLOWER_TYPE_GARRISON_6_0]="GarrisonMissionFrame",
   [LE_FOLLOWER_TYPE_SHIPYARD_6_2]="GarrisonShipyardFrame",
 
 }
 ns.bigscreen=true
-local tprint=print
-local backdrop = {
-		--bgFile="Interface\\TutorialFrame\\TutorialFrameBackground",
-		bgFile="Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
-		edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",
-		tile=true,
-		tileSize=16,
-		edgeSize=16,
-		insets={bottom=7,left=7,right=7,top=7}
-}
-local dialog = {
-	bgFile="Interface\\DialogFrame\\UI-DialogBox-Background",
-	edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",
-	tile=true,
-	tileSize=32,
-	edgeSize=32,
-	insets={bottom=5,left=5,right=5,top=5}
-}
-local function tcopy(obj, seen)
-	if type(obj) ~= 'table' then return obj end
-	if seen and seen[obj] then return seen[obj] end
-	local s = seen or {}
-	local res = setmetatable({}, getmetatable(obj))
-	s[obj] = res
-	for k, v in pairs(obj) do res[tcopy(k, s)] = tcopy(v, s) end
-	return res
-end
 local widgetsForKey={}
 local parties
 local missionCompleteOrder=122514
 
 local lastTab
-local new, del, copy =ns.new,ns.del,ns.copy
+local new, del=ns.new,ns.del
 
 local function capitalize(s)
 	s=tostring(s)
@@ -86,7 +49,6 @@ end
 --- upvalues
 --
 --local AVAILABLE=AVAILABLE -- "Available"
-local BUTTON_INFO=GARRISON_MISSION_TOOLTIP_NUM_REQUIRED_FOLLOWERS.. " " .. GARRISON_MISSION_PERCENT_CHANCE
 --local ENVIRONMENT_SUBHEADER=ENVIRONMENT_SUBHEADER -- "Environment"
 local G=C_Garrison
 --local GARRISON_BUILDING_SELECT_FOLLOWER_TITLE=GARRISON_BUILDING_SELECT_FOLLOWER_TITLE -- "Select a Follower";
@@ -109,10 +71,7 @@ local GARRISON_MISSION_PERCENT_CHANCE="%d%%"-- GARRISON_MISSION_PERCENT_CHANCE
 local GARRISON_FOLLOWER_MAX_UPGRADE_QUALITY=GARRISON_FOLLOWER_MAX_UPGRADE_QUALITY[LE_FOLLOWER_TYPE_GARRISON_6_0]
 local GARRISON_FOLLOWER_MAX_LEVEL=40
 
-local GARRISON_CURRENCY=GARRISON_CURRENCY
 local GetMoneyString=GetMoneyString
-local SHORTDATE=SHORTDATE.. " %s"
-local LEVEL=LEVEL -- Level
 local MISSING=ADDON_MISSING
 local NOT_COLLECTED=NOT_COLLECTED -- not collected
 local GMF=GMF
@@ -122,20 +81,13 @@ local GMFRewardPage=								GMF.MissionComplete
 local GMFMissions=									GMF.MissionTab.MissionList
 local GMFRewardSplash=								GMF.MissionTab.MissionList.CompleteDialog
 local GMFFollowers=									GMF.FollowerList
-local GMFMissionFrameFollowers=						GMFFollowers
 local GMFMissionPage=								GMF.MissionTab.MissionPage
 --dictionary
 local IGNORE_UNAIVALABLE_FOLLOWERS=IGNORE.. ' ' .. UNAVAILABLE
 local IGNORE_UNAIVALABLE_FOLLOWERS_DETAIL= GARRISON_FOLLOWER_ON_MISSION ..',' .. GARRISON_FOLLOWER_WORKING .. ' ' .. GARRISON_FOLLOWERS .. '. ' .. GARRISON_FOLLOWER_INACTIVE .. " are always ignored"
-local PARTY=PARTY -- "Party"
-local SPELL_TARGET_TYPE1_DESC=capitalize(SPELL_TARGET_TYPE1_DESC) -- any
-local SPELL_TARGET_TYPE4_DESC=capitalize(SPELL_TARGET_TYPE4_DESC) -- party member
-local ANYONE='('..SPELL_TARGET_TYPE1_DESC..')'
-local UNKNOWN_CHANCE=GARRISON_MISSION_PERCENT_CHANCE:gsub('%%d%%%%',UNKNOWN)
 IGNORE_UNAIVALABLE_FOLLOWERS=capitalize(IGNORE_UNAIVALABLE_FOLLOWERS)
 IGNORE_UNAIVALABLE_FOLLOWERS_DETAIL=capitalize(IGNORE_UNAIVALABLE_FOLLOWERS_DETAIL)
 local UNKNOWN=UNKNOWN -- Unknown
-local TYPE=TYPE -- Type
 local ALL=ALL -- All
 local MAXMISSIONS=8
 local MINPERC=20
@@ -153,17 +105,6 @@ if not GarrisonFollowerPortrait_Set then
 	end
 end
 
-local function splitFormat(base)
-	local i,s=base:find("|4.*:.*;")
-	if (not i) then
-		return base,base
-	end
-	local m0,m1=base:match("|4(.*):(.*);")
-	local G=base
-	local G1=G:sub(1,i-1)..m0..G:sub(s+1)
-	local G2=G:sub(1,i-1)..m1..G:sub(s+1)
-	return G1,G2
-end
 local function ShowTT(this)
 	GameTooltip:SetOwner(this, "ANCHOR_TOPRIGHT")
 	GameTooltip:SetText(this.tooltip)
@@ -172,26 +113,15 @@ end
 -- local function FadeTT(this)
 -- 	GameTooltip:Fade()
 -- end
-local function HideTT(this)
+local function HideTT()
 	GameTooltip:Hide()
 end
 
-local GARRISON_DURATION_DAY,GARRISON_DURATION_DAYS=splitFormat(GARRISON_DURATION_DAYS) -- "%d |4day:days;";
-local GARRISON_DURATION_DAY_HOURS,GARRISON_DURATION_DAYS_HOURS=splitFormat(GARRISON_DURATION_DAYS_HOURS) -- "%d |4day:days; %d hr";
-local GARRISON_DURATION_HOURS=GARRISON_DURATION_HOURS -- "%d hr";
-local GARRISON_DURATION_HOURS_MINUTES=GARRISON_DURATION_HOURS_MINUTES -- "%d hr %d min";
-local GARRISON_DURATION_MINUTES=GARRISON_DURATION_MINUTES -- "%d min";
-local GARRISON_DURATION_SECONDS=GARRISON_DURATION_SECONDS -- "%d sec";
-local AGE_HOURS="Expires in " .. GARRISON_DURATION_HOURS_MINUTES
-local AGE_DAYS="Expires in " .. GARRISON_DURATION_DAYS_HOURS
 -- Panel sizes
 local BIGSIZEW=1220
 local BIGSIZEH=662
-local SIZEW=950
-local SIZEH=662
 local SIZEV
 local GCSIZE=700
-local FLSIZE=400
 local BIGBUTTON=BIGSIZEW-GCSIZE
 local SMALLBUTTON=BIGSIZEW-GCSIZE
 local GCF
@@ -248,17 +178,9 @@ local t1={
 local t2={
 	__index=function(t,k) if k then rawset(t,k,setmetatable({},t1)) return t[k] end end
 }
-local followersCache={}
-local followersCacheIndex={}
 local dirty=false
 local chardb
 local db
-local n=setmetatable({},{
-	__index = function(t,k)
-		local name=addon:GetFollowerData(k,'fullname')
-		if (name and k) then rawset(t,k,name) return name else return k end
-	end
-})
 
 -- Counter system
 local function cleanicon(stringa)
@@ -266,26 +188,8 @@ local function cleanicon(stringa)
 end
 local counters=setmetatable({},t2)
 local counterThreatIndex=setmetatable({},t2)
-local counterFollowerIndex=setmetatable({},t2)
 
 
---generic table scan
-
-local function inTable(table, value)
-	if (type(table)~='table') then return false end
-	if (#table > 0) then
-		for i=1,#table do
-			if (value==table[i]) then return true end
-		end
-	else
-		for k,v in pairs(table) do
-			if v == value then
-				return true
-			end
-		end
-	end
-	return false
-end
 
 local Current_Sorter
 local sortKeys={}
@@ -499,12 +403,12 @@ function addon:CheckGMM()
 		self:RefreshMissions()
 	end
 end
-function addon:ApplyIGM(value)
+function addon:ApplyIGM()
 	if not GMF:IsVisible() then return end
 	self:RefreshParties()
 	self:RefreshMissions()
 end
-function addon:ApplyMAXRES(value)
+function addon:ApplyMAXRES()
 	if not GMF:IsVisible() then return end
 	self:RefreshParties()
 	self:RefreshMissions()
@@ -547,7 +451,7 @@ function addon:ApplyBIGSCREEN(value)
 			end
 		)
 end
-function addon:ApplyIGP(value)
+function addon:ApplyIGP()
 	if not GMF:IsVisible() then return end
 	self:RefreshParties()
 	self:RefreshMissions()
@@ -562,7 +466,7 @@ function addon:ApplyMINPERC(value)
 	MINPERC=value
 	BUSY_MESSAGE=format(BUSY_MESSAGE_FORMAT,MAXMISSIONS,MINPERC)
 end
-function addon:ApplyFOLLOWERMISSIONLIST(value)
+function addon:ApplyFOLLOWERMISSIONLIST()
 	if GMF.FollowerTab:IsVisible() or (GMF.SummaryTab and GMF.SummaryTab:IsVisible()) then
 		self:RenderFollowerPageMissionList(nil,GMF.FollowerTab.followerID)
 	end
@@ -627,7 +531,7 @@ function addon:AddLine(name,status)
 end
 function addon:SetThreatColor(obj,threat)
 	if type(threat)=="string" then
-		local _,_,bias,follower,name=strsplit(":",threat)
+		local _,_,bias=strsplit(":",threat)
 		local color=self:GetBiasColor(tonumber(bias) or -1,nil,"Green")
 		local c=C[color]
 		obj.Border:SetVertexColor(c())
@@ -710,7 +614,7 @@ function addon:AddFollowersToTooltip(missionID,followerTypeID)
 	local perc=party.perc
 	local q=self:GetDifficultyColor(perc)
 	GameTooltip:AddDoubleLine(GARRISON_MISSION_SUCCESS,format(GARRISON_MISSION_PERCENT_CHANCE,perc),nil,nil,nil,q.r,q.g,q.b)
-	for _,i in pairs (chardb.ignored[missionID]) do
+	for _,_ in pairs (chardb.ignored[missionID]) do
 		GameTooltip:AddLine(L["You have ignored followers"],C.Orange())
 		break;
 	end
@@ -731,7 +635,7 @@ function addon:AddFollowersToTooltip(missionID,followerTypeID)
 
 	if (chardb.history[missionID]) then
 		local tot,success=0,0
-		for d,r in pairs(chardb.history[missionID]) do
+		for _,r in pairs(chardb.history[missionID]) do
 			tot,success=tot+1,success + (r.success and 1 or 0)
 		end
 		if (tot > 0) then
@@ -743,16 +647,6 @@ function addon:AddFollowersToTooltip(missionID,followerTypeID)
 	GameTooltip:AddLine(L["You never performed this mission"],1,0,0)
 end
 
-local function switch(flag)
-	if (GCF[flag]) then
-		local b=GCF[flag]
-		if (b:GetChecked()) then
-			b.text:SetTextColor(C.Green())
-		else
-			b.text:SetTextColor(C.Silver())
-		end
-	end
-end
 function addon:RefreshParties()
 	if true then
 		addon:OnAllGarrisonMissions(function(missionID) addon:MatchMaker(missionID)end)
@@ -763,7 +657,7 @@ function addon:RefreshParties()
 		)
 	end
 end
-function addon:RefreshMissions(missionID)
+function addon:RefreshMissions()
 	self:GetMissions():UpdateMissions()
 end
 
@@ -775,26 +669,6 @@ GARRISON_DURATION_HOURS_MINUTES = "%d hr %d min";
 GARRISON_DURATION_MINUTES = "%d min";
 GARRISON_DURATION_SECONDS = "%d sec";
 --]]
-local function GarrisonTimeStringToSeconds(text)
-	local s = D.Deformat(text,GARRISON_DURATION_SECONDS)
-	if (s) then return s end
-	local m  = D.Deformat(text,GARRISON_DURATION_MINUTES)
-	if m then return m end
-	local h,m= D.Deformat(text,GARRISON_DURATION_HOURS_MINUTES)
-	if (h) then return h*3600+m*60 end
-	local h= D.Deformat(text,GARRISON_DURATION_HOURS)
-	if (h) then return h*3600 end
-	local d,h=D:Deformat(GARRISON_DURATION_DAY_HOURS)
-	if (d) then return d*3600*24 + h*3600 end
-	local d,h=D:Deformat(GARRISON_DURATION_DAYS_HOURS)
-	if (d) then return d*3600*24 + h*3600 end
-	local d=D:Deformat(GARRISON_DURATION_DAYS)
-	if (d) then return d*3600*24 end
-	local d=D:Deformat(GARRISON_DURATION_DAY)
-	if (d) then return d*3600*24 end
-	return 3600*24
-
-end
 function addon:SetDbDefaults(default)
 	default.global=default.global or {}
 	default.global["*"]={}
@@ -958,14 +832,6 @@ end
 -----------------------------------------------------
 -- Coroutines data and clock management
 -----------------------------------------------------
-local coroutines={
-	Timers={
-		func=false,
-		elapsed=60,
-		interval=60,
-		paused=false
-	},
-}
 function addon:ActivateButton(button,OnClick,Tooltiptext,persistent)
 	button:SetScript("OnClick",function(...) self[OnClick](self,...) end )
 	if (Tooltiptext) then
@@ -984,7 +850,6 @@ end
 
 function addon:Shrink(button)
 	local f=button.Toggle
-	local name=f:GetName() or "Unnamed"
 	if (f:GetHeight() > 200) then
 		f.savedHeight=f:GetHeight()
 		f:SetHeight(200)
@@ -993,7 +858,7 @@ function addon:Shrink(button)
 	end
 end
 do
-	local s=setmetatable({},{__index=function(t,k) return 0 end})
+	local s=setmetatable({},{__index=function() return 0 end})
 	local FOLLOWER_STATUS_FORMAT=(ns.bigscreen and L["Followers status "] or "" )..
 								C(AVAILABLE..':%d ','green') ..
 								C(GARRISON_FOLLOWER_WORKING .. ":%d ",'cyan') ..
@@ -1028,8 +893,7 @@ do
 	end
 end
 
-local helpwindow -- pseudo static
-function addon:ShowHelpWindow(button)
+function addon:ShowHelpWindow()
 	addon:Help()
 end
 function addon:Toggle(button)
@@ -1079,7 +943,7 @@ function addon:AddOptionToOptionsLayer(o,flag,maxsize)
 			widget=AceGUI:Create("Button")
 			widget:SetText(info.name)
 			widget:SetWidth(maxsize)
-			widget:SetCallback("OnClick",function(widget,event,value)
+			widget:SetCallback("OnClick",function(_,_,value)
 				self[info.func](self,data,value)
 			end)
 		elseif (info.type=="range") then
@@ -1089,7 +953,7 @@ function addon:AddOptionToOptionsLayer(o,flag,maxsize)
 			widget:SetValue(value)
 			widget:SetSliderValues(info.min,info.max,info.step)
 			widget:SetWidth(maxsize)
-			widget:SetCallback("OnClick",function(widget,event,value)
+			widget:SetCallback("OnClick",function(_,_,value)
 				self[info.func](self,data,value)
 			end)
 		else
@@ -1097,7 +961,7 @@ function addon:AddOptionToOptionsLayer(o,flag,maxsize)
 			widget:SetText(info.name)
 			widget:SetWidth(maxsize)
 		end
-		widget:SetCallback("OnValueChanged",function(widget,event,value)
+		widget:SetCallback("OnValueChanged",function(widget,_,value)
 			if (type(value=='boolean')) then
 				local color=value and "Green" or "Silver"
 				widget:SetLabel(C(info.name,color))
@@ -1109,7 +973,7 @@ function addon:AddOptionToOptionsLayer(o,flag,maxsize)
 			GameTooltip:AddLine(info.desc)
 			GameTooltip:Show()
 		end)
-		widget:SetCallback("OnLeave",function(widget)
+		widget:SetCallback("OnLeave",function()
 			GameTooltip:FadeOut()
 		end)
 		o:AddChildren(widget)
@@ -1117,7 +981,7 @@ function addon:AddOptionToOptionsLayer(o,flag,maxsize)
 	end
 	return maxsize
 end
-function addon:CreateHeader(module,MOVEPANEL,PIN)
+function addon:CreateHeader(module,_,PIN)
 	if not module then module=self end
 	-- Main Garrison Commander Header
 	local GCF=CreateFrame("Frame","GCF",UIParent,"GarrisonCommanderTitle")
@@ -1158,16 +1022,12 @@ function addon:CreateHeader(module,MOVEPANEL,PIN)
 	end
 	do
 		local baseHeight=baseHeight
-		local minHeight=minHeight
-		local baseStrata=GCF:GetFrameStrata()
-		local baseLevel=GCF:GetFrameStrata()
-		local speed=3
 		local GCF=GCF
 		local module=module
 		local PIN=PIN
 		local function shrink(this)
 			module:RemoveMenu()
-			this:SetScript("OnUpdate",function(me,ts)
+			this:SetScript("OnUpdate",function(me)
 				local h=me:GetHeight()
 				if (h<=45) then
 					me:SetHeight(45)
@@ -1179,7 +1039,7 @@ function addon:CreateHeader(module,MOVEPANEL,PIN)
 			end)
 		end
 		local function grow(this)
-			this:SetScript("OnUpdate",function(me,ts)
+			this:SetScript("OnUpdate",function(me)
 				local h=me:GetHeight()
 				if (h>=baseHeight) then
 					me:SetScript("OnUpdate",nil)
@@ -1228,7 +1088,7 @@ function addon:IsMissionPage()
 	return GMF:IsVisible() and GMFMissionPage:IsVisible()
 end
 ---
-function addon:HookedGarrisonFollowerTooltipTemplate_SetGarrisonFollower(...)
+function addon:HookedGarrisonFollowerTooltipTemplate_SetGarrisonFollower()
 	if not self:IsMissionPage() then
 		local g=GameTooltip
 		g:SetOwner(GarrisonFollowerTooltip, "ANCHOR_NONE")
@@ -1241,7 +1101,7 @@ end
 function addon:HookedGarrisonFollowerButton_UpdateCounters(...)
 	return self:RenderFollowerPageFollowerButton(select(2,...))
 end
-function addon:RenderFollowerPageFollowerButton(frame,follower,showCounters)
+function addon:RenderFollowerPageFollowerButton(frame,follower)
 	if not frame.GCWep then
 		frame.GCWep=frame:CreateFontString(nil,"ARTWORK","GameFontHighlightSmall")
 		frame.GCWep:SetPoint("LEFT",frame.ILevel,"RIGHT",5,0)
@@ -1345,12 +1205,10 @@ function addon:HookedGarrisonFollowerPage_ShowFollower(frame,followerID,force)
 	return self:RenderFollowerPageMissionList(frame,followerID,force)
 end
 do
-	local Busystatusmessage
-	local lastFollowerID=""
 	local ml=nil
 	local mh=nil
 	local tContains=tContains
-	local function MissionOnClick(this,method,frame,button)
+	local function MissionOnClick(this,_,_,button)
 		local m=GMF.MissionTab.MissionPage.missionInfo
 		if m and m.missionID then
 			holdEvents()
@@ -1373,7 +1231,7 @@ do
 		addon:FillMissionPage(this.frame.info)
 		lastTab=2
 	end
-	function addon:RenderFollowerPageMissionList(dummy,followerID,force)
+	function addon:RenderFollowerPageMissionList(_,followerID)
 		print(ns.bigscreen,GMFFollowers:IsVisible())
 		--if not ns.bigscreen then return end
 		if not ns.bigscreen and not self:GetBoolean("FOLLOWERMISSIONLIST") then
@@ -1470,7 +1328,7 @@ do
 end
 ---
 --Initial one time setup
-function addon:Setup(...)
+function addon:Setup()
 --@debug@
 print("Setup")
 --@end-debug@
@@ -1489,7 +1347,7 @@ print("Setup")
 	GMF.tabMC=tabMC
 	tabMC.tooltip=L["Open Garrison Commander Mission Control"]
 	tabMC:SetNormalTexture("Interface\\ICONS\\ACHIEVEMENT_GUILDPERK_WORKINGOVERTIME.blp")
-	tabMC:SetScript("OnClick",function(this,...) addon:OpenMissionControlTab() end)
+	tabMC:SetScript("OnClick",function() addon:OpenMissionControlTab() end)
 	tabMC:Show()
 	tabMC:SetPoint('TOPLEFT',GCF,'TOPRIGHT',0,-110)
 	GMF.FollowerStatusInfo=GMF:CreateFontString(nil, "BORDER", "GameFontNormal")
@@ -1501,7 +1359,7 @@ print("Setup")
 	tabCF:SetPushedTexture("Interface\\ICONS\\Trade_Engineering.blp")
 	tabCF:Show()
 	tabCF:SetPoint('TOPLEFT',GCF,'TOPRIGHT',0,-60)
-	tabCF:SetScript("OnClick",function(this,...) GMF:Hide() addon:Gui() end)
+	tabCF:SetScript("OnClick",function() GMF:Hide() addon:Gui() end)
 	local tabHP=CreateFrame("Button",nil,GMF,"SpellBookSkillLineTabTemplate")
 	GMF.tabHP=tabHP
 	tabHP.tooltip=L["Open Garrison Commander Help"]
@@ -1509,7 +1367,7 @@ print("Setup")
 	tabHP:SetPushedTexture("Interface\\ICONS\\INV_Misc_QuestionMark.blp")
 	tabHP:Show()
 	tabHP:SetPoint('TOPLEFT',GCF,'TOPRIGHT',0,-10)
-	tabHP:SetScript("OnClick",function(this,button) addon:ShowHelpWindow(button) end)
+	tabHP:SetScript("OnClick",function(_,button) addon:ShowHelpWindow(button) end)
 	-- retrieving release notes localization from LibInit
 	local tabQ=CreateFrame("Button",nil,GMF,"SpellBookSkillLineTabTemplate")
 	GMF.tabQ=tabQ
@@ -1519,7 +1377,7 @@ print("Setup")
 	tabQ:SetNormalTexture("Interface\\ICONS\\Ability_Rogue_Sprint.blp")
 	tabQ:SetPushedTexture("Interface\\ICONS\\Ability_Rogue_Sprint.blp")
 	tabQ:Show()
-	tabQ:SetScript("OnClick",function(this,button) addon:RunQuick() end)
+	tabQ:SetScript("OnClick",function() addon:RunQuick() end)
 	tabQ:SetPoint('TOPLEFT',GCF,'TOPRIGHT',0,-210)
 
 	local ref=GMFMissions.CompleteDialog.BorderFrame.ViewButton
@@ -1540,7 +1398,7 @@ print("Setup")
 	--collectgarbage("step",10)
 --/Interface/FriendsFrame/UI-Toast-FriendOnlineIcon
 end
-function addon:RefreshConfig(event,settings,oldsettings,classlist,class2order,followerType)
+function addon:RefreshConfig(_,settings,oldsettings,classlist,class2order,followerType)
 	if #settings.rewardList==0 and oldsettings and #oldsettings.rewardList>0 then
 		clone(oldsettings,settings)
 	end
@@ -1585,18 +1443,6 @@ function addon:RefreshConfig(event,settings,oldsettings,classlist,class2order,fo
 	end
 end
 
-local function frametoname(m)
-	if m==GMF.MissionTab then
-		return "MissionTab"
-	elseif m==GMF.FollowerTab then
-		return "FollowerTab"
-	elseif m==GMF.SummaryTab then
-		return "Summary"
-	elseif m==GMF.MissionContrlTab then
-		return "MissionControl"
-	end
-	return "none"
-end
 function addon:RefreshMenu()
 	if not GCF then return end  -- This could be called befaur header is built
 	self:RemoveMenu()
@@ -1646,7 +1492,7 @@ function addon:AddMenu()
 end
 function addon:RemoveMenu()
 	if (GCF.Menu) then
-		local rc,message=pcall(GCF.Menu.Release,GCF.Menu)
+		pcall(GCF.Menu.Release,GCF.Menu)
 		GCF.Menu=nil
 	end
 end
@@ -1664,7 +1510,7 @@ end
 -- Additional setup
 -- This method is called every time garrison mission panel is open because
 -- when it closes, I remove most of used hooks
-function addon:ScriptGarrisonMissionFrame_OnShow(...)
+function addon:ScriptGarrisonMissionFrame_OnShow()
 --@debug@
 	print("GMF OnShow")
 --@end-debug@
@@ -1726,7 +1572,7 @@ function addon:MarkAsNew(obj,key,message,method)
 		if method then
 			f:SetScript("OnClick",function(frame) self[method](self,frame) self:MarkAsSeen(key) end)
 		else
-			f:SetScript("OnClick",function(frame) self:MarkAsSeen(key) end)
+			f:SetScript("OnClick",function() self:MarkAsSeen(key) end)
 		end
 		newsframes[key]=f
 	end
@@ -1955,7 +1801,6 @@ function addon:FillMissionPage(missionInfo)
 	--GarrisonMissionPage_UpdateEmptyString()
 	--releaseEvents()
 end
-local firstcall=true
 
 ---@function GrowPanel
 -- Enforce the new panel sizes
@@ -2097,9 +1942,8 @@ function addon:RenderFollowerButton(frame,followerID,missionID,b,t)
 	end
 end
 -- pseudo static
-local scale=0.9
 
-function addon:BuildFollowersButtons(button,bg,limit,bigscreen)
+function addon:BuildFollowersButtons(button,bg,_,bigscreen)
 	if (bg.Party) then return end
 	bg.Party={}
 	for numMembers=1,3 do
@@ -2141,7 +1985,7 @@ function addon:BuildFollowersButtons(button,bg,limit,bigscreen)
 		button.Threats[1]:SetPoint("TOPLEFT",165,0)
 	end
 end
-function addon:BuildExtraButton(button,bigscreen)
+function addon:BuildExtraButton()
 
 end
 function addon:OnShow_FollowerPage(frame)
@@ -2160,7 +2004,7 @@ do
 	-- MenuUtil builds the same entries: the follower's name, "Ignore for this
 	-- mission", then each follower ignored for this mission and "All", which
 	-- put them back. The entries were never shown checked, so they are buttons.
-	function addon:OnClick_PartyMember(frame,button,down,...)
+	function addon:OnClick_PartyMember(frame,button)
 		--if not GMF:IsVisible() then return end
 		local followerID=frame.info and frame.info.followerID or nil
 		local missionID=frame.missionID
@@ -2174,7 +2018,7 @@ do
 			end
 		else
 			local name=frame.info.name
-			MenuUtil.CreateContextMenu(frame,function(owner,root)
+			MenuUtil.CreateContextMenu(frame,function(_,root)
 				root:SetTag("MENU_GARRISONCOMMANDER_PARTY_MEMBER")
 				root:CreateTitle(name)
 				root:CreateButton(L["Ignore for this mission"],function()
@@ -2203,7 +2047,7 @@ do
 
 	end
 end
-function addon:IgnoreFollower(table,missionID,followerID,flag)
+function addon:IgnoreFollower(_,missionID,followerID)
 	if (missionID==0) then
 		chardb.totallyignored[followerID]=true
 	else
@@ -2213,7 +2057,7 @@ function addon:IgnoreFollower(table,missionID,followerID,flag)
 	chardb.totallyignored[followerID]=nil
 	self:RefreshMissions(missionID)
 end
-function addon:UnignoreFollower(table,missionID,followerID,flag)
+function addon:UnignoreFollower(_,missionID,followerID)
 	if (followerID=='all') then
 		wipe(chardb.ignored[missionID])
 	else
@@ -2268,7 +2112,7 @@ function addon:OpenMissionControlTab()
 	end
 	self:RefreshMenu()
 end
-function addon:OnClick_GarrisonMissionFrame_MissionComplete_NextMissionButton(this,button)
+function addon:OnClick_GarrisonMissionFrame_MissionComplete_NextMissionButton()
 	local frame = GMF.MissionComplete
 	if (not frame:IsVisible()) then
 		self:Trigger("MSORT")
@@ -2386,7 +2230,7 @@ function addon:AddRewards(frame, rewards, numRewards)
 			pseudoGold.pseudogold=true
 			tinsert(rw,pseudoGold)
 		end
-		for id, reward in ipairs(rw) do
+		for _, reward in ipairs(rw) do
 			if (not frame.Rewards[index]) then
 				frame.Rewards[index] = CreateFrame("Frame", nil, frame, "GarrisonMissionListButtonRewardTemplate");
 				frame.Rewards[index]:SetPoint("RIGHT", frame.Rewards[index-1], "LEFT", 15, 0);
@@ -2412,7 +2256,7 @@ function addon:AddRewards(frame, rewards, numRewards)
 					Reward.Quantity:SetText(frame.info.xp);
 					Reward.Quantity:Show();
 				else
-					local name,link,quality,iLevel,level=GetItemInfo(Reward.itemID)
+					local name,_,quality,iLevel,level=GetItemInfo(Reward.itemID)
 					iLevel=addon:GetTrueLevel(Reward.itemID,iLevel)
 					if (name) then
 						if (iLevel<500 and reward.quantity) then
@@ -2509,7 +2353,7 @@ function addon:AddRewardExtraTooltip(this,enter)
   end
 	local itemID=tostring(this.itemID)
 	if itemID and this.best then
-		local _1,l,_3,_4,_5,_6,_7,_8,_9,_10,buy=GetItemInfo(this.itemID)
+		local _,l,_,_,_,_,_,_,_,_,buy=GetItemInfo(this.itemID)
 		local value,auction=self:GetMarketValue(l)
 		tip:AddDoubleLine(SELL_PRICE,GetMoneyString(buy))
 		if auction then
@@ -2520,9 +2364,9 @@ function addon:AddRewardExtraTooltip(this,enter)
 		if creates then
 			tip:AddLine(REWARDS,C:Green())
 			local total=0
-			for k,v in pairs(creates) do
+			for _,v in pairs(creates) do
 				---@type string|number?,string|number?
-				local c,k=strsplit('@',v)
+				local c=strsplit('@',v)
 				c=tonumber(c) or 1
 				total=total+(tonumber(c) or 1)
 			end
@@ -2531,7 +2375,7 @@ function addon:AddRewardExtraTooltip(this,enter)
 				local c,k=strsplit('@',v)
 				c=tonumber(c) or 1
 				k=tonumber(k) or -1
-				local _1,l,_3,_4,_5,_6,_7,_8,_9,t=GetItemInfo(k)
+				local _,l,_,_,_,_,_,_,_,t=GetItemInfo(k)
 				local buy,source=self:GetMarketValue(l or k)
 				if l then
 					tip:AddDoubleLine(format("|T%s:16|t %s %3.2f%%",t,l,c/total*100),
@@ -2581,7 +2425,7 @@ function addon:HookedGarrisonMissionPageFollowerFrame_OnEnter(frame)
 		or false
 		);
 end
-function addon:ScriptGarrisonMissionButton_OnEnter(this, button)
+function addon:ScriptGarrisonMissionButton_OnEnter(this)
 	if self:GetBoolean("NOTOOLTIP") then return end
 	if (this.info == nil) then
 		return;
@@ -2661,7 +2505,7 @@ function addon:DrawSingleButton(source,frame,progressing,bigscreen)
 		frame.info=nil
 	end
 end
-function addon:DrawSlimButton(source,frame,progressing,bigscreen)
+function addon:DrawSlimButton(source,frame,_,bigscreen)
 	source=source or "Followers"
 	local mission=frame.info
 	if mission then
@@ -2765,7 +2609,7 @@ function addon:AddStandardDataToButton(source,button,mission,missionID,bigscreen
 	button.Title:SetPoint("TOPLEFT",button,"TOPLEFT",160,-30)
 
 end
-function addon:AddLevel(source,button,mission,missionID,bigscreen)
+function addon:AddLevel(_,button,mission)
 	button.Level:SetPoint("CENTER", button, "TOPLEFT", 40, -36);
 	local level= (mission.level == GARRISON_FOLLOWER_MAX_LEVEL and mission.iLevel > 0) and mission.iLevel or mission.level
 	local quality=1
@@ -2780,7 +2624,7 @@ function addon:AddLevel(source,button,mission,missionID,bigscreen)
 	button.Level:SetTextColor(self:GetQualityColor(quality))
 	button.ItemLevel:Hide();
 end
-function addon:AddThreatsToButton(button,mission,missionID,bigscreen)
+function addon:AddThreatsToButton(button,mission,missionID)
 	local threatIndex=1
 	if (not button.Threats) then -- I am a good guy. If MP present, I dont make my own threat indicator (Only MP <= 1.8)
 		if (not button.Env) then
@@ -2816,8 +2660,8 @@ function addon:AddThreatsToButton(button,mission,missionID,bigscreen)
 		end
 		local enemies=mission.enemies or G.GetMissionDeploymentInfo(missionID)['enemies']
 		local threats=self:GetParty(missionID,'threats')
-		for i,enemy in ipairs(enemies) do
-			for mechanicID, mechanic in pairs(enemy.mechanics) do
+		for _,enemy in ipairs(enemies) do
+			for _, mechanic in pairs(enemy.mechanics) do
 				local th=button.GcThreats[threatIndex]
 				if (not th) then
 					th=CreateFrame("Frame",nil,button,"GarrisonAbilityCounterTemplate")
@@ -2854,7 +2698,7 @@ function addon:GetAgeColor(age)
 		local q=self:GetDifficultyColor(hours+20,true)
 		return q.r,q.g,q.b
 end
-function addon:AddIndicatorToButton(button,mission,missionID,bigscreen)
+function addon:AddIndicatorToButton(button,mission,missionID)
 	if not button.gcINDICATOR then
 		local indicators=CreateFrame("Frame",nil,button,"GarrisonCommanderIndicators")
 		indicators:SetPoint("LEFT",70,0)
@@ -2901,7 +2745,7 @@ function addon:AddIndicatorToButton(button,mission,missionID,bigscreen)
 		end
 	end
 end
-function addon:AddShipsToButton(button,mission,missionID,bigscreen)
+function addon:AddShipsToButton(button,_,_,bigscreen)
 	if (not button.gcPANEL) then
 		local bg=CreateFrame("Button",nil,button,"GarrisonCommanderMissionButton")
 		bg:SetPoint("RIGHT")
@@ -2916,7 +2760,7 @@ function addon:AddShipsToButton(button,mission,missionID,bigscreen)
 		frame:Hide()
 	end
 end
-function addon:AddFollowersToButton(button,mission,missionID,bigscreen,numRewards)
+function addon:AddFollowersToButton(button,_,_,bigscreen,numRewards)
 	if (not button.gcPANEL) then
 		local bg=CreateFrame("Button",nil,button,"GarrisonCommanderMissionButton")
 		bg:SetPoint("RIGHT")
@@ -2982,7 +2826,7 @@ function addon:GarrisonMissionFrame_SelectTab(frame,tab)
 	end
 	self:RefreshMenu()
 end
-function addon:HookedGarrisonMissionButton_SetRewards(frame,rewards,numRewards)
+function addon:HookedGarrisonMissionButton_SetRewards(frame,_,numRewards)
 	collectgarbage("step",300)
 	local mission=frame.info
 	local module=self:GetMissionModule(mission.followerTypeID)

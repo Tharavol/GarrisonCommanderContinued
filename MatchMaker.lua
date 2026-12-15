@@ -1,4 +1,4 @@
-local me,ns=...
+local _,ns=...
 ns.Configure()
 local addon=ns.addon --#addon
 local _G=_G
@@ -6,13 +6,10 @@ local P=ns.party
 --local holdEvents,releaseEvents=addon.holdEvents,addon.releaseEvents
 --local new, del, copy =ns.new,ns.del,ns.copy
 --upvalue
-local GMFRewardSplash=GarrisonMissionFrameMissions.CompleteDialog
 local pairs=pairs
 local format=format
 local tonumber=tonumber
 local tinsert=tinsert
-local assert=assert
-local rawset=rawset
 local strsplit=strsplit
 -- local epicMountTrait=221
 -- local extraTrainingTrait=80 --all followers +35
@@ -43,7 +40,7 @@ end
 
 function addon:MissionScore(mission)
 	if (mission) then
-		local totalTimeString, totalTimeSeconds, isMissionTimeImproved, successChance, partyBuffs, isEnvMechanicCountered, xpBonus, materialMultiplier,goldMultiplier = G.GetPartyMissionInfo(mission.missionID)
+		local totalTimeString, _, isMissionTimeImproved, successChance, _, _, xpBonus, materialMultiplier,goldMultiplier = G.GetPartyMissionInfo(mission.missionID)
 		if not totalTimeString then
 			return formatScore(0,1,0,0,false,0)
 		end
@@ -78,13 +75,13 @@ function addon:FollowerScore(mission,followerID)
 	return format("%s %d %04d",score,self:GetAnyData(0,followerID,'durability',0),followerID and math.min(1000-self:GetAnyData(0,followerID,'rank',90),999)),chance
 end
 local filters={skipMaxed=false,skipBusy=false}
-function filters.nop(followerID)
+function filters.nop()
 	return true
 end
-function filters.maxed(followerID,missionID)
+function filters.maxed(followerID)
 	return filters.skipMaxed and addon:GetAnyData(0,followerID,'maxed') or false
 end
-function filters.busy(followerID,missionID)
+function filters.busy(followerID)
 	return not addon:IsFollowerAvailableForMission(followerID,filters.skipBusy)
 end
 function filters.ignored(followerID,missionID)
@@ -127,7 +124,7 @@ local function AddMoreFollowers(self,mission,scores,justdo,max)
 	end
 --@end-debug@
 	max=max or P:FreeSlots()
-	for p=1,math.min(max,P:FreeSlots()) do
+	for _=1,math.min(max,P:FreeSlots()) do
 --@debug@
 		if dbg then
 			scroller:AddRow("--------------------- Slot " .. P:CurrentSlot() .. " ------------------")
@@ -171,7 +168,6 @@ local function AddMoreFollowers(self,mission,scores,justdo,max)
 			end
 		end
 		if candidate then
-			local slot=P:CurrentSlot()
 			if P:AddFollower(candidate,scroller) and dbg then
 --@debug@
 				if missionID==testID then
@@ -208,7 +204,7 @@ local function MatchMaker(self,mission,party,includeBusy,onlyBest)
 	for _,followerID in self:GetAnyIterator(missionTypeID) do
 		if self:IsFollowerAvailableForMission(followerID,filters.skipBusy) then
 			if P:AddFollower(followerID) then
-				local score,chance=self:FollowerScore(mission,followerID)
+				local score=self:FollowerScore(mission,followerID)
 				tinsert(scores,format("%s@%s@%s",score,followerID,self:GetAnyData(missionTypeID,followerID,'fullname')))
 				P:RemoveFollower(followerID)
 			end
@@ -244,7 +240,7 @@ local function MatchMaker(self,mission,party,includeBusy,onlyBest)
 		end
 --@end-debug@
 		for i=#scores,1,-1 do
-			local score,followerID=strsplit('@',scores[i])
+			local _,followerID=strsplit('@',scores[i])
 			if not filterOut(followerID,missionID) then
 				firstmember=followerID
 				break

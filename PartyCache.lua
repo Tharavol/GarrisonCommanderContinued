@@ -1,5 +1,4 @@
-local me,ns=...
-local pp=print
+local _,ns=...
 ns.Configure()
 local addon=addon --#addon
 --upvalue
@@ -38,9 +37,6 @@ function ns.inParty(missionID,followerID)
 end
 --- Follower Missions Info
 --
-local followerMissions=setmetatable({},{
-	__index=function(t,k)  rawset(t,k,{}) return t[k] end
-})
 local function addPartyMissionInfo(desttable,missionID)
 	if type(desttable) == "table" then
 		desttable.totalTimeString,
@@ -63,7 +59,7 @@ function party:Open(missionID,followers)
 	local enemies=G.GetMissionDeploymentInfo(ID)['enemies']
 	if (type(enemies)=="table") then
 		for enemy,data in pairs(enemies) do
-			for menace,more in pairs(data.mechanics) do
+			for menace,_ in pairs(data.mechanics) do
 				tinsert(threats,format("%d:%d",enemy,menace))
 			end
 		end
@@ -162,12 +158,12 @@ function party:Close(desttable)
 	table.sort(members,fsort)
 	for i=1,#members do
 		local bias=G.GetFollowerBiasForMission(ID,members[i])
-		for _id,ability in pairs(G.GetFollowerAbilities(members[i])) do
+		for _,ability in pairs(G.GetFollowerAbilities(members[i])) do
 			if not ability.isTrait then
-				for counter,data in pairs(ability.counters) do
+				for counter,_ in pairs(ability.counters) do
 					for j=1,#threats do
 						---@type string,string,string|number?
-						local enemy,threat,oldbias,follower,name=strsplit(":",threats[j])
+						local enemy,threat,oldbias=strsplit(":",threats[j])
 						oldbias=tonumber(oldbias) or -2
 						if bias >oldbias and tonumber(threat)==tonumber(counter) then
 							threats[j]=format("%d:%d:%f:%s:%s",enemy,threat,bias or -2,members[i],G.GetFollowerName(members[i]))

@@ -1,4 +1,4 @@
-local me,ns=...
+local _,ns=...
 ns.Configure()
 local addon=addon --#addon
 --local holdEvents,releaseEvents=addon.holdEvents,addon.releaseEvents
@@ -7,7 +7,6 @@ local select=select
 local pairs=pairs
 local tonumber=tonumber
 local tinsert=tinsert
-local tcontains=tContains
 local wipe=wipe
 local GARRISON_CURRENCY=GARRISON_CURRENCY
 local GARRISON_SHIP_OIL_CURRENCY=GARRISON_SHIP_OIL_CURRENCY
@@ -18,18 +17,13 @@ local GMF=GMF
 local GSF=GSF
 local GMFMissions=GMFMissions
 local GSFMissions=GSFMissions
-local newcache=true
-local rushOrders="interface\\icons\\inv_scroll_12.blp"
-local rawget=rawget
-local time=time
 local tostring=tostring
 -- The GetSpecialization globals are deprecated aliases of these (#27).
 local GetSpecializationInfo,GetSpecialization=C_SpecializationInfo.GetSpecializationInfo,C_SpecializationInfo.GetSpecialization
-local empty={}
 local index={}
 local classes={}
 local _G=_G
-local new, del, copy =ns.new,ns.del,ns.copy
+local new, del=ns.new,ns.del
 
 -- Mission caching is a bit different fron follower caching mission appears and disappears on a regular basis
 local module=addon:NewSubClass('MissionCache') --#module
@@ -86,7 +80,7 @@ function module:OnInitialized()
 		addon.AuctionPrices=true
 		appraisers.AH=GetAuctionBuyout
 	end
-	local function GetMarketValue(self,itemId)
+	local function GetMarketValue(_,itemId)
 		local rc,price,source=true,0,"Unk"
 		local itemlink=select(2,GetItemInfo(itemId))
 		if itemlink then
@@ -182,7 +176,7 @@ function module:AddExtraData(mission)
 						local count=0
 						for i=1,#data do
 							---@type string|number?,string|number?,string|number
-							local cc,kk,l=strsplit('@',data[i])
+							local cc,kk=strsplit('@',data[i])
 							cc=tonumber(cc) or 1
 							kk=tonumber(kk)
 							if (tonumber(cc) or 1) >= count then
@@ -239,7 +233,7 @@ function module:GetMissionIterator(followerType)
 		end
 	end,list,0
 end
-function module:OnAllGarrisonMissions(func,inProgress,missionType)
+function module:OnAllGarrisonMissions(func,inProgress)
 	local m=GMFMissions
 	local list=inProgress and m.inProgressMissions or m.availableMissions
 	if type(list)=='table' then
@@ -258,33 +252,10 @@ end
 -- Old cache to be removed
 
 
-local Mbase = GMFMissions
 
 -- self=Mbase
 --	C_Garrison.GetInProgressMissions(self.inProgressMissions);
 --	C_Garrison.GetAvailableMissions(self.availableMissions);
-local Index={}
-local sorted={}
-local function keyToIndex(key)
-	local idx=Index[key]
-	if (idx and idx <= #Mbase.availableMissions) then
-		if Mbase.availableMissions[idx].missionID==key then
-			return idx
-		else
-			idx=nil
-		end
-	end
-	wipe(Index)
-	wipe(sorted)
-	for i=1,#Mbase.availableMissions do
-		Index[Mbase.availableMissions[i].missionID]=i
-		tinsert(sorted,i)
-		if Mbase.availableMissions[i].missionID==key then
-			idx=i
-		end
-	end
-	return idx
-end
 
 function addon:GetMissionData(missionID,key,default)
 	local mission=module:GetMission(missionID)
@@ -348,12 +319,11 @@ end
 function addon:OnAllGarrisonMissions(func,inProgress)
 	return module:OnAllGarrisonMissions(func,inProgress)
 end
-local sorters={}
 
 function addon:GetMissionIterator(followerType)
 	return module:GetMissionIterator(followerType)
 end
-local function inList(self,id,reward)
+local function inList(self,_,reward)
 	if self.key=='xp'  then
 		if reward.followerXP then return reward.followerXP end
 	elseif self.key=='followerUpgrade' then
@@ -382,7 +352,7 @@ local function inList(self,id,reward)
 	end
 	return false
 end
-local function isOilMission(self,id,reward)
+local function isOilMission(self,_,reward)
 	if reward.currencyID and reward.currencyID==GARRISON_SHIP_OIL_CURRENCY then
 		return reward.quantity or 1
 	elseif reward.itemID and tContains(self.list,reward.itemID) then
@@ -395,8 +365,6 @@ local function isOilMission(self,id,reward)
 		return false
 	end
 end
-local function isGearToken(self,id,reward)
-end
 local function isValid(self)
 	print(self.key,self.t)
 	for i=1,#self.list do
@@ -408,7 +376,6 @@ local function isValid(self)
 		end
 	end
 end
-local c={}
 local function newMissionType(key,name,icon,maxable,mat,func,...)
 	return{
 		key=key,

@@ -1,26 +1,20 @@
-local me, ns = ...
+local _, ns = ...
 ns.Configure()
 local addon=addon --#addon
 local shipyard
 local _G=_G
 local GMF=GMF
 local GSF=GSF
-local GMFMissions=GarrisonMissionFrameMissions
-local GSFMissions=GarrisonMissionFrameMissions
 local GARRISON_CURRENCY=GARRISON_CURRENCY
 ---@diagnostic disable-next-line: undefined-field
 local GARRISON_SHIP_OIL_CURRENCY=_G.GARRISON_SHIP_OIL_CURRENCY or 1101
-local SEAL_CURRENCY=994
 local LE_FOLLOWER_TYPE_GARRISON_6_0=Enum.GarrisonFollowerType.FollowerType_6_0_GarrisonFollower
 local LE_FOLLOWER_TYPE_SHIPYARD_6_2=Enum.GarrisonFollowerType.FollowerType_6_0_Boat
 
 local pairs=pairs
 local format=format
 local strsplit=strsplit
-local generated
 local shipsnumber=0
-local salvages={
-114120,114119,114116}
 local module=addon:NewSubClass('MissionCompletion') --#Module
 function module:GenerateMissionCompleteList(title,anchor)
 	local w=AceGUI:Create("GCMCList")
@@ -53,14 +47,12 @@ local missions={}
 local followerType=LE_FOLLOWER_TYPE_GARRISON_6_0
 local missionsFrame
 local panel
-local states={}
 local rewards={
 	items={},
 	followerBase={},
 	followerXP=setmetatable({},{__index=function() return 0 end}),
 	currencies=setmetatable({},{__index=function(t,k) rawset(t,k,{icon="",qt=0}) return t[k] end}),
 }
-local scroller
 local report
 local timer
 local function stopTimer()
@@ -142,11 +134,11 @@ function module:MissionComplete(this,button,skiprescheck)
 		local wasted={}
 
 		for i=1,#missions do
-			for k,v in pairs(missions[i].followers) do
+			for _,v in pairs(missions[i].followers) do
 --				rewards.followerBase[v]=self:GetAnyData(followerType,v,'qLevel',0)
 				rewards.followerBase[v]=self:GetAnyData(followerType,v)
 			end
-			for k,v in pairs(missions[i].rewards) do
+			for _,v in pairs(missions[i].rewards) do
 				if v.itemID then GetItemInfo(v.itemID) end -- tickling server
 				if v.currencyID and tContains(cappedCurrencies,v.currencyID) then
 					wasted[v.currencyID]=(wasted[v.currencyID] or 0) + v.quantity
@@ -208,7 +200,7 @@ function module:GetMission(missionID)
 		end
 	end
 end
-function module:MissionAutoComplete(event,ID,arg1,arg2,arg3,arg4,...)
+function module:MissionAutoComplete(event,ID,arg1,arg2,arg3,_,...)
 -- C_Garrison.MarkMissionComplete Mark mission as complete and prepare it for bonus roll, da chiamare solo in caso di successo
 -- C_Garrison.MissionBonusRoll
 --@debug@
@@ -312,7 +304,7 @@ function module:GetMissionResults(success,currentMission)
 	if success then
 		local resourceMultiplier=currentMission.resourceMultiplier or {}
 		local goldMultiplier=currentMission.goldMultiplier or 1
-		for k,v in pairs(currentMission.rewards) do
+		for _,v in pairs(currentMission.rewards) do
 			v.quantity=v.quantity or 0
 			if v.currencyID then
 				rewards.currencies[v.currencyID].icon=v.icon
@@ -330,7 +322,7 @@ function module:GetMissionResults(success,currentMission)
 		end
 	end
 end
-function module:MissionsPrintResults(success)
+function module:MissionsPrintResults()
 	stopTimer()
 	if ns.quick then
 		self:CloseReport()
@@ -351,8 +343,8 @@ function module:MissionsPrintResults(success)
 		end
 	end
 	local items=new()
-	for k,v in pairs(rewards.items) do
-		local missionid,itemid=strsplit(":",k)
+	for k,_ in pairs(rewards.items) do
+		local _,itemid=strsplit(":",k)
 		if (not items[itemid]) then
 			items[itemid]=1
 		else

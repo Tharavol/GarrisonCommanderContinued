@@ -1,5 +1,4 @@
-local me, ns = ...
-local pp=print
+local _, ns = ...
 ns.Configure()
 local GarrisonMissionFrame_SetItemRewardDetails=GarrisonMissionFrame_SetItemRewardDetails
 local GetItemCount=GetItemCount
@@ -7,14 +6,11 @@ local addon=addon --#addon
 local _G=_G
 local GSF=GSF
 local GSFMissions=GSFMissions
-local G=C_Garrison
 local pairs=pairs
 local kpairs=addon:GetKpairs()
 local format=format
 local select=select
-local GARRISON_CURRENCY=GARRISON_CURRENCY
 local GARRISON_SHIP_OIL_CURRENCY=GARRISON_SHIP_OIL_CURRENCY or 1101
-local GARRISON_FOLLOWER_MAX_LEVEL=GARRISON_FOLLOWER_MAX_LEVEL or 100
 local LE_FOLLOWER_TYPE_SHIPYARD_6_2=Enum.GarrisonFollowerType.FollowerType_6_0_Boat
 
 local GARRISON_FOLLOWER_MAX_UPGRADE_QUALITY=GARRISON_FOLLOWER_MAX_UPGRADE_QUALITY[LE_FOLLOWER_TYPE_SHIPYARD_6_2]
@@ -161,7 +157,7 @@ function module:TTDump(frame,data)
 	GameTooltip:Show()
 end
 --@end-debug@
-function module:HookedGarrisonShipyardMap_SetupBonus(missionList,frame,mission)
+function module:HookedGarrisonShipyardMap_SetupBonus(_,frame,mission)
 	if not GSF:IsShown() then return end
 	addon:AddExtraData(mission)
 	local perc=addon:MatchMaker(mission)
@@ -174,7 +170,7 @@ function module:HookedGarrisonShipyardMap_SetupBonus(missionList,frame,mission)
 --@debug@
 		addendum:EnableMouse(true)
 		addendum:SetScript("OnEnter",function(frame) module:TTDump(frame,mission) end)
-		addendum:SetScript("OnLeave",function(frame) GameTooltip:Hide() end)
+		addendum:SetScript("OnLeave",function() GameTooltip:Hide() end)
 --@end-debug@
 		AddBackdrop(addendum)
 		addendum:SetBackdropColor(0,0,0,0.5)
@@ -235,11 +231,11 @@ end
 function module:ScriptMapButtonOnClick(this)
 	self:FillMissionPage(this.info)
 end
-function module:HookedGSF_OnClickMission(this,missionInfo)
+function module:HookedGSF_OnClickMission(_,missionInfo)
 	self:FillMissionPage(missionInfo)
 	self:RefreshFollowerStatus()
 end
-function module:HookedGarrisonFollowerButton_UpdateCounters(gsf,frame,follower,showcounter,lastupdate)
+function module:HookedGarrisonFollowerButton_UpdateCounters(_,frame,follower)
 	if follower.followerTypeID~=LE_FOLLOWER_TYPE_SHIPYARD_6_2 then return end
 	if not frame.GCXp then
 		frame.GCXp=frame:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
@@ -293,7 +289,7 @@ print("Doing one time initialization for",this:GetName(),...)
 	GSF.tabMC=tabMC
 	tabMC.tooltip=L["Open Garrison Commander Mission Control"]
 	tabMC:SetNormalTexture("Interface\\ICONS\\ACHIEVEMENT_GUILDPERK_WORKINGOVERTIME.blp")
-	tabMC:SetScript("OnClick",function(this,...) module:OpenMissionControlTab() end)
+	tabMC:SetScript("OnClick",function() module:OpenMissionControlTab() end)
 	tabMC:Show()
 	tabMC:SetPoint('TOPLEFT',GCS,'TOPRIGHT',0,-60)
 	local tabQ=CreateFrame("Button",nil,GSF,"SpellBookSkillLineTabTemplate")
@@ -304,7 +300,7 @@ print("Doing one time initialization for",this:GetName(),...)
 	tabQ:SetNormalTexture("Interface\\ICONS\\Ability_Rogue_Sprint.blp")
 	tabQ:SetPushedTexture("Interface\\ICONS\\Ability_Rogue_Sprint.blp")
 	tabQ:Show()
-	tabQ:SetScript("OnClick",function(this,button) addon:RunQuick() end)
+	tabQ:SetScript("OnClick",function() addon:RunQuick() end)
 	tabQ:SetPoint('TOPLEFT',GCS,'TOPRIGHT',0,-210)
 
 	GSF.FollowerStatusInfo=GSF.BorderFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -367,7 +363,7 @@ function module:HookedGarrisonShipyardMapMission_OnEnter(frame)
 		g:SetWidth(GarrisonShipyardMapMissionTooltip:GetWidth())
 	end
 end
-function addon:EventGARRISON_SHIPYARD_NPC_CLOSED(event,...)
+function addon:EventGARRISON_SHIPYARD_NPC_CLOSED()
 --@debug@
 print("NPC CLOSED")
 --@end-debug@
@@ -376,7 +372,7 @@ print("NPC CLOSED")
 		GCS:Hide()
 	end
 end
-function module:EventCHAT_MSG_CURRENCY(event)
+function module:EventCHAT_MSG_CURRENCY()
 	self:RefreshCurrency()
 end
 function module:RefreshCurrency()
@@ -392,7 +388,7 @@ function module:RefreshCurrency()
 		end
 	end
 end
-function module:EventGARRISON_MISSION_STARTED(event,missionType,missionID,...)
+function module:EventGARRISON_MISSION_STARTED(event,_,missionID)
 	--@debug@
 	print(event,missionID)
 	--@end-debug@
@@ -496,7 +492,7 @@ function module:ShowEnhancements()
 	upgrades:Show()
 end
 do
-	local s=setmetatable({},{__index=function(t,k) return 0 end})
+	local s=setmetatable({},{__index=function() return 0 end})
 	local FOLLOWER_STATUS_FORMAT="Ship status: " ..
 								C(AVAILABLE..':%d ','green') ..
 								C(GARRISON_FOLLOWER_ON_MISSION .. ":%d ",'red')
