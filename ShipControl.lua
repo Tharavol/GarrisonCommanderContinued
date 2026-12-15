@@ -368,6 +368,13 @@ function module:OnClick_Start(this,button)
 	self:RawHookScript(GMC.startButton,'OnUpdate',"CalculateMissions")
 end
 local chestTexture
+--@debug@
+-- GetMouseFocus was removed in 11.0 (#14). GetMouseFoci returns a list, which can be empty.
+local function mouseFocusName()
+	local focus=GetMouseFoci()[1]
+	return focus and focus:GetName()
+end
+--@end-debug@
 local function buildDragging(frame,drawItemButtons)
 	local GMC=GSF.MissionControlTab
 	frame:SetScript('OnClick', function(this)
@@ -389,7 +396,7 @@ local function buildDragging(frame,drawItemButtons)
 	frame:SetMovable(true)
 	frame:SetScript("OnDragStart",function(this,button)
 			--@debug@
-			print("Start",this:GetName(),GetMouseFocus():GetName(),this:GetID(),this.key)
+			print("Start",this:GetName(),mouseFocusName(),this:GetID(),this.key)
 			--@end-debug@
 			local f=GMC.ignoreFrames[this:GetID()+1]
 			if f then f:ClearAllPoints() end
@@ -400,13 +407,13 @@ local function buildDragging(frame,drawItemButtons)
 	frame:SetScript("OnDragStop",function(this,button)
 		this:StopMovingOrSizing()
 		--@debug@
-		print("Stopped",this:GetName(),GetMouseFocus():GetName(),this:GetID(),this.key)
+		print("Stopped",this:GetName(),mouseFocusName(),this:GetID(),this.key)
 		--@end-debug@
 		this:SetFrameStrata(this.oldframestrata)
 	end)
 	frame:SetScript("OnReceiveDrag",function(this,...)
 			--@debug@
-			print("Receive",this:GetName(),GetMouseFocus():GetName(),this:GetID(),this.key,...)
+			print("Receive",this:GetName(),mouseFocusName(),this:GetID(),this.key,...)
 			--@end-debug@
 			local from=this:GetID()
 			local to

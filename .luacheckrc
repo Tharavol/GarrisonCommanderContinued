@@ -45,7 +45,7 @@ stds.wow = {
         -- API
         "BreakUpLargeNumbers", "ClearOverrideBindings", "CreateFrame", "DevTools_Dump",
         "GetBindingKey", "GetBindingText", "GetBuildInfo", "GetFramesRegisteredForEvent",
-        "GetLocale", "GetMoneyString", "GetTime", "HideUIPanel", "InCombatLockdown",
+        "GetLocale", "GetMoneyString", "GetMouseFoci", "GetTime", "HideUIPanel", "InCombatLockdown",
         "IsAltKeyDown", "IsControlKeyDown", "IsMouseButtonDown", "IsShiftKeyDown",
         "PanelTemplates_GetSelectedTab", "PlaySound", "ReloadUI", "SecondsToTime",
         "SetOverrideBindingClick", "StaticPopup_Hide", "StaticPopup_Show", "UnitFactionGroup",
@@ -118,10 +118,8 @@ end
 
 -- Known problems, each tracked. Remove an entry when its issue is fixed.
 files["MissionControl.lua"] = {ignore = {
-    "113/GetMouseFocus", -- removed in 11.0; debug code only (#14)
     "113/event", "113/oldsettings", -- never defined (#23)
 }}
-files["ShipControl.lua"] = {ignore = {"113/GetMouseFocus"}} -- #14
 files["FollowerPage.lua"] = {ignore = {
     "113/EasyMenu", -- removed in 11.0 (#16)
     "113/GarrisonTraitCountersFrame", -- not in the 12.1.7 UI (#18)
