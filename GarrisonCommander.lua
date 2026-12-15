@@ -1157,8 +1157,10 @@ function addon:CreateHeader(module,MOVEPANEL,PIN)
 	minHeight=47
 	GCF.CloseButton:SetScript("OnClick",nil)
 	GCF.Pin:SetAllPoints(GCF.CloseButton)
-	GCF:SetWidth(BIGSIZEW)
-	GCF:SetPoint("TOP",UIParent,0,-60)
+	-- The header follows the mission frame, which stays where Blizzard's panel manager
+	-- (or a mover such as BlizzMove) puts it (#26). It overlaps the frame's top by 23.
+	GCF:SetPoint("BOTTOMLEFT",main,"TOPLEFT",0,-23)
+	GCF:SetPoint("BOTTOMRIGHT",main,"TOPRIGHT",0,-23)
 	if (self:GetBoolean(PIN)) then
 		GCF.Pin:SetChecked(true)
 		GCF:SetHeight(baseHeight)
@@ -1174,7 +1176,6 @@ function addon:CreateHeader(module,MOVEPANEL,PIN)
 		local speed=3
 		local GCF=GCF
 		local module=module
-		local MOVEPANEL=MOVEPANEL
 		local PIN=PIN
 		local function shrink(this)
 			module:RemoveMenu()
@@ -1212,15 +1213,6 @@ function addon:CreateHeader(module,MOVEPANEL,PIN)
 		end)
 	end
 	GCF:EnableMouse(true)
-	GCF:SetMovable(true)
-	--GCF:RegisterForDrag("LeftButton")
---[===[@non-debug@
-	GCF:SetScript("OnDragStart",function(frame) print(MOVEPANEL,self:GetBoolean(MOVEPANEL)) if self:GetBoolean(MOVEPANEL) then frame:StartMoving() end end)
---@end-non-debug@]===]
---@debug@
-	GCF:SetScript("OnDragStart",function(frame) print(self,MOVEPANEL,self:GetBoolean(MOVEPANEL)) frame:StartMoving() end)
---@end-debug@
-	GCF:SetScript("OnDragStop",function(frame) frame:StopMovingOrSizing() end)
 	GCF:Show()
 return GCF
 end
@@ -1982,31 +1974,22 @@ local firstcall=true
 --
 function addon:GrowPanel()
 	GCF:Show()
+	-- GMF keeps Blizzard's (or BlizzMove's) anchor; only its size changes here (#26).
 	if (ns.bigscreen) then
---		GMF:ClearAllPoints()
---		GMF:SetPoint("TOPLEFT",GCF,"BOTTOMLEFT")
---		GMF:SetPoint("TOPRIGHT",GCF,"BOTTOMRIGHT")
 		GMFRewardSplash:ClearAllPoints()
-		GMFRewardSplash:SetPoint("TOPLEFT",GCF,"BOTTOMLEFT")
-		GMFRewardSplash:SetPoint("TOPRIGHT",GCF,"BOTTOMRIGHT")
+		GMFRewardSplash:SetPoint("TOPLEFT",GMF,"TOPLEFT",0,-23)
+		GMFRewardSplash:SetPoint("TOPRIGHT",GMF,"TOPRIGHT",0,-23)
 		GMFRewardPage:ClearAllPoints()
-		GMFRewardPage:SetPoint("TOPLEFT",GCF,"BOTTOMLEFT")
-		GMFRewardPage:SetPoint("TOPRIGHT",GCF,"BOTTOMRIGHT")
+		GMFRewardPage:SetPoint("TOPLEFT",GMF,"TOPLEFT",0,-23)
+		GMFRewardPage:SetPoint("TOPRIGHT",GMF,"TOPRIGHT",0,-23)
+		GMF:SetWidth(BIGSIZEW)
 		GMF:SetHeight(BIGSIZEH)
 		GMFMissions:SetPoint("BOTTOMRIGHT",GMF,-25,35)
 		GMFFollowers:SetPoint("BOTTOMLEFT",GMF,-35,65)
 		-- The pre-ScrollBox list re-anchoring that was here read fields that no longer
 		-- exist (#6). A ScrollBox lays out its own ScrollTarget.
 		GMF.MissionCompleteBackground:SetWidth(BIGSIZEW)
-	else
-		GCF:SetWidth(GMF:GetWidth())
---		GMF:ClearAllPoints()
---		GMF:SetPoint("TOPLEFT",GCF,"BOTTOMLEFT",0,-25)
---		GMF:SetPoint("TOPRIGHT",GCF,"BOTTOMRIGHT",0,-25)
 	end
-	GMF:ClearAllPoints()
-	GMF:SetPoint("TOPLEFT",GCF,"BOTTOMLEFT",0,23)
-	GMF:SetPoint("TOPRIGHT",GCF,"BOTTOMRIGHT",0,23)
 end
 ---@function
 -- Return bias color for follower and mission
